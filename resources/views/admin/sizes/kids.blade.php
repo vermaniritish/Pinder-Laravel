@@ -91,7 +91,7 @@
                                         </div>
                                     </td>
                                     <td colspan="2" class="text-right">
-                                        <button class="btn btn-sm btn-danger" v-on:click="remove(men.id, index)">Remove</buttton>
+                                        <button type="button" class="btn btn-sm btn-danger" v-on:click="remove(men.id, index)">Remove</button>
                                     </td>
                                 </tr>
                             </table>

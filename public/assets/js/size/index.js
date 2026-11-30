@@ -87,6 +87,7 @@ function createSizeManager(config) {
         e.preventDefault();
     }
 
+    let hasValidRow = false;
     const seen = {};
 
     for (let i = 0; i < this.mens.length; i++) {
@@ -107,6 +108,13 @@ function createSizeManager(config) {
         if (size_title === '' && length === '') {
             continue;
         }
+
+        if (size_title === '') {
+            set_notification('error', 'Size title is required');
+            return false;
+        }
+
+        hasValidRow = true;
 
 const vatText = vat ? 'with VAT' : 'without VAT';
 
@@ -136,6 +144,11 @@ set_notification(
         }
 
         seen[key] = item.id || ('new_' + i);
+    }
+
+    if (!hasValidRow) {
+        set_notification('error', 'Please add at least one valid size row');
+        return false;
     }
 
     document.querySelector(config.formSelector).submit();

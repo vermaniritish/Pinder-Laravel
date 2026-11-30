@@ -9,7 +9,12 @@
                     <div v-for="(men, index) in mens" :key="index" >
                         <div class=" mt-2 d-flex position-relative pe-0">
                             <input type="hidden" value="Unisex" name="type" >
-                            <input type="hidden"  name="id" v-if="men.id" :name="'mens[' + index + '][id]'" :value="men.id" >
+                            <!-- <input type="hidden"  name="id" v-if="men.id" :name="'mens[' + index + '][id]'" :value="men.id" > -->
+                             <input
+    type="hidden"
+    :name="'mens[' + index + '][id]'"
+    :value="men.id || ''"
+>
                             <table class="row w-100 p-3">
                                 <tr>
                                 <td>
@@ -91,7 +96,7 @@
                                         </div>
                                     </td>
                                     <td colspan="2" class="text-right">
-                                        <button class="btn btn-sm btn-danger" v-on:click="remove(men.id, index)">Remove</buttton>
+                                        <button type="button" class="btn btn-sm btn-danger" v-on:click="remove(men.id, index)">Remove</button>
                                     </td>
                                 </tr>
                             </table>

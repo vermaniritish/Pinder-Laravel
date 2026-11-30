@@ -24,6 +24,8 @@ use App\Models\Admin\Settings;
 use App\Models\Admin\Sizes;
 use App\Models\Admin\StaffDocuments;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Intervention\Image\Size;
 
 class SizeController extends AppController
@@ -97,25 +99,91 @@ class SizeController extends AppController
     		unset($data['_token']);
 			if (!empty($data)) {
 				$validator = Validator::make($request->all(), [
-					'type' => ['required', Rule::in(['Male','Female','Unisex', 'Kids'])]
+					'type' => ['required', Rule::in(['Male','Female','Unisex', 'Kids'])],
+					'mens' => ['required', 'array', 'min:1'],
+					'mens.*.size_title' => ['required', 'string', 'max:255'],
+					'mens.*.from_cm' => ['nullable', 'numeric', 'min:0'],
+					'mens.*.to_cm' => ['nullable', 'numeric', 'min:0'],
+					'mens.*.chest' => ['nullable', 'numeric', 'min:0'],
+					'mens.*.waist' => ['nullable', 'numeric', 'min:0'],
+					'mens.*.hip' => ['nullable', 'numeric', 'min:0'],
+					'mens.*.length' => ['nullable', 'numeric', 'min:0'],
+					'mens.*.vat' => ['nullable', 'in:0,1'],
 				]);
 				if(!$validator->fails())
 				{
-					$mens = array_values($request->mens);
-					foreach($mens as $k => $item) {
-						$sizeId = null;
-						if(isset($item['id']) && $item['id']) {
-							$sizeId = Sizes::select(['id'])->where('id',$item['id'])->limit(1)->pluck('id')->first();
-						}
-						$item['type'] = $data['type'];
-						$item['sort_order'] = $k;
-						if($sizeId)
-							Sizes::modify($sizeId, $item);
-						else
-							Sizes::create($item);
+					$mens = array_values($request->input('mens', []));
+					$saved = 0;
+					try {
+						DB::transaction(function () use ($mens, $data, &$saved) {
+							foreach($mens as $k => $item) {
+								if(trim((string) ($item['size_title'] ?? '')) === '') {
+									continue;
+								}
+								$sizeId = null;
+								if(isset($item['id']) && $item['id']) {
+									$sizeId = Sizes::select(['id'])
+										->where('id', $item['id'])
+										->where('type', $data['type'])
+										->limit(1)
+										->pluck('id')
+										->first();
+								}
+								// $item['type'] = $data['type'];
+								// $item['sort_order'] = $k;
+								// $result = $sizeId
+								// 	? Sizes::modify($sizeId, $item)
+								// 	: Sizes::create($item);
+								// if(!$result) {
+								// 	throw new \RuntimeException('A size row could not be saved.');
+								// }
+								// $saved++;
+								$item['type'] = $data['type'];
+$item['sort_order'] = $k;
+
+if ($sizeId) {
+    $result = Sizes::modify($sizeId, $item);
+} else {
+    // Create explicitly so mass-assignment settings don't silently
+    // discard the submitted fields.
+    $size = new Sizes();
+
+    $size->type = $data['type'];
+    $size->size_title = trim($item['size_title']);
+    $size->from_cm = $item['from_cm'] ?? null;
+    $size->to_cm = $item['to_cm'] ?? null;
+    $size->chest = $item['chest'] ?? null;
+    $size->waist = $item['waist'] ?? null;
+    $size->hip = $item['hip'] ?? null;
+    $size->length = $item['length'] ?? null;
+    $size->vat = $item['vat'] ?? 0;
+    $size->sort_order = $k;
+
+    $result = $size->save();
+}
+
+if (!$result) {
+    throw new \RuntimeException('A size row could not be saved.');
+}
+
+$saved++;
+							}
+						});
+					} catch (\Throwable $exception) {
+						Log::error('Failed to save size chart', [
+							'type' => $data['type'] ?? null,
+							'error' => $exception->getMessage(),
+						]);
+						$request->session()->flash('error', 'Size could not be saved. Please try again.');
+						return redirect()->back()->withInput();
 					}
-					
-					$request->session()->flash('success', 'Size created successfully.');
+
+					if($saved === 0) {
+						$request->session()->flash('error', 'No valid size rows could be saved.');
+						return redirect()->back()->withInput();
+					}
+
+					$request->session()->flash('success', $saved . ' size row(s) saved successfully.');
 					return redirect()->back();
 				}
 				else
