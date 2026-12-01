@@ -969,7 +969,7 @@ var minicart = new Vue({
             $(sel).autocomplete({
                 source: function (request, response) {
                     $.ajax({
-                        url: site_url + `/api/products/listing?cId=${$('.select-active').val()}&limit=50`,
+                        url: site_url + `/api/products/listing?limit=50`,
                         type: 'GET',
                         dataType: 'json',
                         data: {

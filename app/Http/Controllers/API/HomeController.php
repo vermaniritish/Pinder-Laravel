@@ -66,7 +66,7 @@ class HomeController extends AppController
 		$where = ['products.status' => 1];
 		if($request->get('school_id'))
 			$where['products.school_id'] = $request->get('school_id');
-		else
+		elseif(!$request->get('topSerach'))
 			$where[] = 'products.parent_id is null';
 		
 		$products = Products::getListing($request, $where);

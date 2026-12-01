@@ -1393,7 +1393,7 @@ textarea:focus {
   -webkit-box-shadow: none;
   box-shadow: none;
   padding-left: 20px;
-  font-size: 13px;
+  font-size: 15px;
   color: #1a1a1a;
   width: 100%;
 }
@@ -10596,4 +10596,111 @@ color: #FFF;
 .discount-price {
     color: #088178;
     font-weight: 600;
+}
+
+/*---------nEW ADDITION----------------*/
+
+/* 1. Let each column pass its full height down to the card */
+.product-grid-3 > [class*="col-"] {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 2. Card fills the column and stacks its content vertically */
+.product-grid-3 .product-cart-wrap {
+  flex: 1;                 /* same height as the tallest card in the row */
+  display: flex;
+  flex-direction: column;
+}
+
+/* 3. Same-size image area */
+.product-grid-3 .product-img img.default-img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+}
+
+/* 4. Text area grows to fill leftover space */
+.product-grid-3 .product-content-wrap {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 5. Optional: cap titles at 3 lines so short and long names line up */
+.product-grid-3 .product-content-wrap h2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  min-height: 3.9em;       /* reserves about 3 lines */
+}
+
+/* 6. Pin the price to the bottom of every card */
+.product-grid-3 .product-price {
+  margin-top: auto;
+}
+
+/* 7. Keep the same spacing even on cards without colour dots */
+.product-grid-3 .product-card-colors {
+  min-height: 24px;        /* set this to the height of your colour-dot row */
+}
+
+
+/*---------EQUAL HEIGHT PRODUCT CARDS----------------*/
+
+/* Column becomes a flex box so the card can fill its full height */
+[class*="col-"]:has(> .product-cart-wrap) {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* Card fills the column */
+[class*="col-"] > .product-cart-wrap {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* Same image height on every card */
+[class*="col-"] > .product-cart-wrap .product-img img.default-img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+}
+
+/* Colour-dot row: fixed height (8px gap + 30px row = 38px) */
+[class*="col-"] > .product-cart-wrap .product-card-colors {
+  height: 30px !important;
+  min-height: 30px !important;
+  margin-top: 8px !important;
+  padding-top: 6px !important;
+  box-sizing: border-box;
+}
+
+/* Cards WITHOUT colour dots: add the same 38px space so the text lines up */
+[class*="col-"] > .product-cart-wrap .product-img-action-wrap + .product-content-wrap {
+  margin-top: 38px;
+}
+
+/* Text area takes the leftover space */
+[class*="col-"] > .product-cart-wrap .product-content-wrap {
+  flex: 1 1 auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+/* Titles: max 2 lines, always reserve 2 lines */
+[class*="col-"] > .product-cart-wrap .product-content-wrap h2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.5;
+  min-height: 3em;            /* 2 lines × 1.5 */
+}
+
+/* Price always at the bottom */
+[class*="col-"] > .product-cart-wrap .product-price {
+  margin-top: auto !important;
 }

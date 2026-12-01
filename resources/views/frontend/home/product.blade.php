@@ -41,7 +41,7 @@
         <div class="product-content-wrap">
             <div class="product-category">
                 @if(isset($product['school']) && $product['school'])
-                <a href="{{ url('/'.$product->slug) }}">{{$product['school']}}</a>
+                <a  style="font-size: 14px !important;color: #0056b3;font-weight: bold;" href="{{ url('/'.$product->slug) }}">{{$product['school']}}</a>
                 @else
                 <a href="{{ url('/'.$product->slug) }}">{{$product['category']}} {{$product['gender'] ? ', '.$product['gender'] : ''}}</a>
                 @endif

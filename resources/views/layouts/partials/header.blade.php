@@ -244,7 +244,7 @@ $cats = ProductCategories::select(['id', 'slug', 'title'])->where('status', 1)->
             <div class="mobile-header-content-area">
                 <div class="mobile-search search-style-3 mobile-header-border">
                     <form onsubmit="return false;">
-                        <input type="text" placeholder="Search for items…" id="m-search-global">
+                        <input type="text" placeholder="Search for School Name or Product Name..." id="m-search-global">
                         <button type="button" onclick="$('#m-search-global').focus()"><i class="fi-rs-search"></i></button>
                     </form>
                 </div>
