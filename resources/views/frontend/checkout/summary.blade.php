@@ -5,7 +5,7 @@ $gstTax = Settings::get('gst'); ?>
     <div class="mb-20">
         <h4>Your Orders</h4>
     </div>
-    <div class="table-responsive order_table" style="overflow: unset;">
+    <div class="table-responsive order_table">
         <table class="table">
             <thead>
                 <tr>
@@ -16,8 +16,8 @@ $gstTax = Settings::get('gst'); ?>
             </thead>
             <tbody>
                 <tr v-if="cart && cart.length > 0" v-for="c in cart">
-                    <td class="image product-thumbnail" width="25%"><img :src="getImagePath(c.image)" alt="#"></td>
-                    <td  width="60%">
+                    <td class="image product-thumbnail" width="20%"><img :src="getImagePath(c.image)" alt="#"></td>
+                    <td width="45%">
                         <h5><a :href="'/' + c.slug">@{{c.title}}</a></h5> <br /><span class="product-qty"> @{{c.quantity && c.quantity > 0 ? c.quantity : ``}} x £@{{ c.price }}</span>
                         <p class="font-xs">SKU: @{{c.sku_number}}, Size: @{{c.size_title}}, Length: @{{c.length}}, Color: @{{c.color}}</p>
                         <div class="font-xs" v-if="c.customization && c.customization.length > 0">
@@ -44,12 +44,12 @@ $gstTax = Settings::get('gst'); ?>
                         <div v-if="offerPrice(c).description" class="pro-details-brand"><span><b>Offer Applied:</b><span class="in-stock text-danger ml-5"> @{{offerPrice(c).description}}</span><span></div>
                         <p v-if="c.non_exchange == 1 || c.non_exchange == '1'" class="font-xs" style="color: rgb(209, 0, 31);"> Made to order only. This is a Non-Exchangeable &amp; Non-Refundable product.</p>
                     </td>
-                    <td>
+                    <td width="15%">
                         <span v-if="(c.vat*1 > 0) && offerPrice(c).price < (c.quantity * c.price)">£@{{( ( (offerPrice(c).price)*gstVal()/100 ).toFixed(2) )}}</span>
                         <span v-else-if="(c.vat*1 > 0)">£@{{( ( (c.price*c.quantity)*gstVal()/100 ).toFixed(2) )}}</span>
                         <span v-else>£0.00</span>
                     </td>
-                    <td  width="15%">
+                    <td width="20%">
                         <span class="old-price" v-if="offerPrice(c).price < (c.quantity * c.price)">£@{{( (c.quantity * offerPrice(c).price) + ( (offerPrice(c).price)*gstVal()/100 ) ).toFixed(2)}}</span>
                         <span v-else>
 £@{{

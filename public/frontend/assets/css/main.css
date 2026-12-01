@@ -10154,6 +10154,29 @@ span.fi-rs-apps {
   }
 }
 
+@media only screen and (max-width: 767px) {
+  .order_review {
+    padding: 15px;
+  }
+  .order_table .table {
+    min-width: 480px;
+    table-layout: fixed;
+  }
+  .order_table .table td,
+  .order_table .table th {
+    display: table-cell;
+    width: auto;
+    padding: 8px;
+    text-align: left;
+  }
+  .order_table .table td::before {
+    display: none;
+  }
+  .order_table .table thead {
+    display: table-header-group;
+  }
+}
+
 /*phone landscape*/
 @media only screen and (min-width: 480px) and (max-width: 667px) {
   .header-bottom-bg-color {

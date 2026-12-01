@@ -29,7 +29,7 @@
                 </div>
                 <div class="row product-grid-3">
                     @foreach($schools as $s)
-                    <div class="col-lg-3 col-md-3 col-12 col-sm-6">
+                    <div class="col-lg-3 col-md-3 col-6 col-sm-6">
                         <div class="product-cart-wrap mb-30">
                             <div class="product-img-action-wrap">
                                 <div class="product-img product-img-zoom">
