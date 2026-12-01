@@ -1029,7 +1029,7 @@ var minicart = new Vue({
                             <div>
                                 <div class="autocomplete-product-title">${item.label}</div>
                                 ${item.desc ? `<div class="autocomplete-product-sku">${item.desc}</div>` : ``}
-                                ${item.price ? `<div class="autocomplete-product-price">₹${item.price}</div>` :``}
+                                ${item.price ? `<div class="autocomplete-product-price">£${item.price}</div>` :``}
                                 ${item.sku ? `<div class="autocomplete-product-sku">SKU: ${item.sku}</div>` : ``}
                             </div>
                         </div>
