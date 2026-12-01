@@ -38,7 +38,7 @@
                                     </div>
                                     <div class="slider-img">
                                         @if($s->image)
-                                        <img src="{{ url($s->image) }}" alt="">
+                                        <a href="{{ $s->button_url }}"><img src="{{ url($s->image) }}" alt=""></a>
                                         @endif
                                     </div>
                                 </div>
@@ -97,12 +97,12 @@
                     <ul class="nav nav-tabs" id="myTab" role="tablist">
                         @if($featuredProducts->count() > 0)
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="nav-tab-one" data-bs-toggle="tab" data-bs-target="#tab-one" type="button" role="tab" aria-controls="tab-one" aria-selected="true">Featured</button>
+                            <button class="nav-link active" id="nav-tab-one" data-bs-toggle="tab" data-bs-target="#tab-one" type="button" role="tab" aria-controls="tab-one" aria-selected="true">Offers</button>
                         </li>
                         @endif
                         @if($trendingProducts->count() > 0)
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="nav-tab-two" data-bs-toggle="tab" data-bs-target="#tab-two" type="button" role="tab" aria-controls="tab-two" aria-selected="false">Popular</button>
+                            <button class="nav-link" id="nav-tab-two" data-bs-toggle="tab" data-bs-target="#tab-two" type="button" role="tab" aria-controls="tab-two" aria-selected="false">Leavers 27</button>
                         </li>
                         @endif
                         @if($newProducts->count() > 0)

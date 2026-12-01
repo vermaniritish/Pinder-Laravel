@@ -585,6 +585,7 @@
 												<th style="width: 30%">Title</th>
 												<th style="width: 25%">Description</th>
 												<th style="width: 12%">Cost ($)</th>
+												<th style="width: 8%">Length</th>
 												<th style="10%">
 													Required
 												</th>
@@ -626,6 +627,16 @@
 												v-model.number="item.cost"
 												@input="updateItem(item, 'cost', item.cost)"
 												required
+												/>
+											</td>
+											<td>
+												<input
+												type="number"
+												class="form-control form-control-sm"
+												placeholder="No limit"
+												min="1"
+												step="1"
+												v-model.number="item.length"
 												/>
 											</td>
 											<td>

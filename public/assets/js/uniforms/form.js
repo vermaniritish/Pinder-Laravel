@@ -529,6 +529,7 @@ let customization = new Vue({
           title: "",
           description: "",
           cost: 0,
+          length: null,
           quantity: 1,
           total: 0,
           required: false
@@ -565,6 +566,7 @@ let customization = new Vue({
                 title: "",
                 description: "",
                 cost: 0,
+                length: null,
                 quantity: 1,
                 total: 0,
                 required: false

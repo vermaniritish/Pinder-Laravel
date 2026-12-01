@@ -114,7 +114,7 @@ $nonExchange = $product->non_exchange || $product->sizes->filter(function ($size
                                     <h2 class="title-detail" style="padding-top:10px;">{{$product->title}}</h2>
                                     <div class="product-detail-rating">
                                         <div class="pro-details-brand">
-                                            <span>Availability:<span class="in-stock text-success ml-5"> 8 Items In Stock</span><span>
+                                            <span>Availability:<span class="in-stock text-success ml-5"> In Stock</span><span>
                                         </div>
                                         <div class="product-rate-cover text-end">
                                             
@@ -158,7 +158,7 @@ $nonExchange = $product->non_exchange || $product->sizes->filter(function ($size
                                         endforeach;
                                         ?></p>
                                         @endif
-                                        <p>{{ $product->short_description }}</p>
+                                        <p>{!! $product->short_description !!}</p>
                                         @if($product->size_file || $product->size_guide_video)
                                         <div style="padding-bottom:10px;">
                                             @if($product->size_file)
@@ -250,7 +250,7 @@ $nonExchange = $product->non_exchange || $product->sizes->filter(function ($size
                                         <div style="padding-bottom:10px;" v-for="(c, k) in customization">
                                             <strong> @{{ c.title }} (@{{currency(c.cost)}})</strong> 
                                             <span v-if="c.required" style="color:#ff0000;font-size:14px">*</span>:  
-                                            <input type="text" style="width:99%;font-size:13px;" v-model="c.initial" :placeholder="c.description" value="" :required="c.required" maxlength="15">
+                                            <input type="text" style="width:99%;font-size:13px;" v-model="c.initial" :placeholder="c.description" value="" :required="c.required" :maxlength="c.length || null">
                                             <small v-if="c.required && !c.initial" class="errors text-danger">This customisation is required.</small>
                                         </div>
                                     </div>

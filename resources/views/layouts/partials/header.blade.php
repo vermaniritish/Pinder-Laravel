@@ -9,6 +9,14 @@ foreach ($headerMenu as $k => $v) {
 }
 $cats = ProductCategories::select(['id', 'slug', 'title'])->where('status', 1)->whereNull('parent_id')->orderBy('title', 'asc')->limit(100)->get();
 ?>
+<style>
+    @media screen and (max-width: 767px) {
+        .hero-slider-1{
+            margin-bottom: 40px !important;
+        }
+    }
+    
+    </style>
 <header class="header-area header-style-3 header-height-2 d-none" id="header">
         <div class="header-top header-top-ptb-1 d-none d-lg-block">
             <div class="container">
@@ -56,15 +64,15 @@ $cats = ProductCategories::select(['id', 'slug', 'title'])->where('status', 1)->
                     <div class="header-right">
                         <div class="search-style-2">
                             <form onsubmit="return false;">
-                                <select class="select-active" v-model="search">
+                                <!--select class="select-active" v-model="search">
                                     <option value="">All Categories</option>
                                     @if($cats->count() > 0)
                                         @foreach($cats as $c)
                                         <option value="{{ $c->id }}">{{ $c->title }}</option>
                                         @endforeach
                                     @endif
-                                </select>
-                                <input type="text" placeholder="Search for items..." id="search-global">
+                                </select-->
+                                <input type="text" placeholder="Search for School Name or Product Name..." id="search-global">
                             </form>
                         </div>
                         <div class="header-action-right">
