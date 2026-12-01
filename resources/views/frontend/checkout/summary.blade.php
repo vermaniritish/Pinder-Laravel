@@ -25,10 +25,10 @@ $gstTax = Settings::get('gst'); ?>
                                 <span 
                                     class="text-danger font-xs" 
                                     
-                                >@{{ c.customization.length }} customization added worth £@{{(c.quantity * getCustomizationCost(c.customization)).toFixed(2)}}.</span>
+                                >@{{ c.customization.length }} customisation added worth £@{{(c.quantity * getCustomizationCost(c.customization)).toFixed(2)}}.</span>
                                 <div v-if="c.customization && c.customization.length > 0" class="popover bs-popover-auto fade show" data-popper-placement="right" role="tooltip" id="popover995992" style="position: absolute; top: -46px; right: -80%; bottom: unset; left: unset; margin: 0px; display: none;">
                                     <div class="popover-arrow" style="position: absolute; transform: translate(0px, 47px);"></div>
-                                    <h3 class="popover-header">Customization</h3>
+                                    <h3 class="popover-header">Customisation</h3>
                                     <div class="popover-body pt-2">
                                         <ul>
                                             <li v-for="l in c.customization" style="border-bottom: 1px solid #eee;padding: 5px 0;">
@@ -67,7 +67,7 @@ $gstTax = Settings::get('gst'); ?>
                     <td>£@{{formatMoney(calculate().product_cost)}}</td>
                 </tr>
                 <tr v-if="calculate().logo_cost > 0">
-                    <td colspan="3">Customization Cost</td>
+                    <td colspan="3">Customisation Cost</td>
                     <td>£@{{formatMoney(calculate().logo_cost)}}</td>
                 </tr>
                 <tr v-if="calculate().logo_discount > 0">

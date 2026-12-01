@@ -47,12 +47,12 @@
                                             <span 
                                                 class="text-danger font-xs" 
                                                 v-if="c.customization && c.customization.length > 0"
-                                            >@{{ c.customization.length }} customization added worth £@{{(c.quantity * getCustomizationCost(c.customization)).toFixed(2)}}.</span>
+                                            >@{{ c.customization.length }} customisation added worth £@{{(c.quantity * getCustomizationCost(c.customization)).toFixed(2)}}.</span>
                                            <div v-else-if="c.logo" v-html="renderLogoInfo(c)"></div>
 
                                             <div v-if="c.customization && c.customization.length > 0" class="popover bs-popover-auto fade show" data-popper-placement="right" role="tooltip" id="popover995992" style="position: absolute; inset: 0px auto auto 0px; margin: 0px;bottom: unset;top: -50px;right: -80%;left: unset;display:none;">
                                                 <div class="popover-arrow" style="position: absolute; transform: translate(0px, 47px);"></div>
-                                                <h3 class="popover-header">Customization</h3>
+                                                <h3 class="popover-header">Customisation</h3>
                                                 <div class="popover-body pt-2">
                                                     <ul>
                                                         <li v-for="l in c.customization" style="border-bottom: 1px solid #eee;padding: 5px 0;">
@@ -144,11 +144,11 @@
                                             <td class="cart_total_amount"><span class="font-lg fw-900 text-brand">£@{{formatMoney(calculate().product_cost)}}</span></td>
                                         </tr>
                                         <tr v-if="calculate().logo_cost > 0">
-                                            <td class="cart_total_label">Customization Cost</td>
+                                            <td class="cart_total_label">Customisation Cost</td>
                                             <td class="cart_total_amount"><span class="font-lg fw-900 text-brand">£@{{formatMoney(calculate().logo_cost)}}</span></td>
                                         </tr>
                                         <tr v-if="calculate().logo_discount > 0">
-                                            <td class="cart_total_label">Customization Discount <br /><small v-if="calculate().applied_logo_discount > 0" style="color:#ee2761">@{{ `(${calculate().applied_logo_discount} logo(s))`}}</small></td>
+                                            <td class="cart_total_label">Customisation Discount <br /><small v-if="calculate().applied_logo_discount > 0" style="color:#ee2761">@{{ `(${calculate().applied_logo_discount} logo(s))`}}</small></td>
                                             <td class="cart_total_amount"><span class="font-lg fw-900 text-brand">- £@{{formatMoney(calculate().logo_discount)}}</span></td>
                                         </tr>
                                         <tr  v-if="calculate().oneTimeCost > 0">

@@ -251,7 +251,7 @@ $nonExchange = $product->non_exchange || $product->sizes->filter(function ($size
                                             <strong> @{{ c.title }} (@{{currency(c.cost)}})</strong> 
                                             <span v-if="c.required" style="color:#ff0000;font-size:14px">*</span>:  
                                             <input type="text" style="width:99%;font-size:13px;" v-model="c.initial" :placeholder="c.description" value="" :required="c.required" maxlength="15">
-                                            <small v-if="c.required && !c.initial" class="errors text-danger">This customization is required.</small>
+                                            <small v-if="c.required && !c.initial" class="errors text-danger">This customisation is required.</small>
                                         </div>
                                     </div>
                                     <div class="bt-1 border-color-1 mt-30 mb-30"></div>
@@ -282,7 +282,10 @@ $nonExchange = $product->non_exchange || $product->sizes->filter(function ($size
                                 @if($product->description)
                                 <h2 class="section-title style-1 mb-30">Description</h2>
                                 <div class="description mb-50">
-                                    <?php echo html_entity_decode($product->description, ENT_QUOTES | ENT_HTML5, 'UTF-8'); ?>
+                                    <?php
+                                    $description = html_entity_decode($product->description, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                                    echo html_entity_decode($description, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                                    ?>
                                 </div>
                                 @endif
                                 

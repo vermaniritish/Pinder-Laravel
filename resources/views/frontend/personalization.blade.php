@@ -4,7 +4,7 @@
     <div class="container">
         <div class="breadcrumb">
             <a href="{{ url('/') }}" rel="nofollow">Home</a>
-            <span></span> Customize Your Apparel
+            <span></span> Customise Your Apparel
         </div>
     </div>
 </div>
