@@ -25,18 +25,18 @@ $cats = ProductCategories::select(['id', 'slug', 'title'])->where('status', 1)->
                         <div class="header-info">
                             <ul>
                                 <!--<li><i class="fi-rs-smartphone"></i> <a href="#">0114 2513275</a></li>-->
-                                <li><i class="fi-rs-marker"></i><a  href="#">Our Shops</a></li>
+                                <li><i class="fi-rs-marker"></i><a  href="{{ url('/contact-us') }}">Our Shops</a></li>
                             </ul>
                         </div>
                     </div>
                     <div class="col-xl-6 col-lg-4">
                         <div class="text-center">
-                            <div id="news-flash" class="d-inline-block">
+                            <!-- <div id="news-flash" class="d-inline-block">
                                 <ul>
                                     <li>Get great offers up to 50% off <a href="#">View details</a></li>
                                     <li>Supper Value Deals - Save more with coupons</li>
                                 </ul>
-                            </div>
+                            </div> -->
                         </div>
                     </div>
                     <div class="col-xl-3 col-lg-4">

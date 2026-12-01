@@ -71,7 +71,7 @@
                         <ul class="footer-list wow fadeIn animated">
                             <li><a href="{{ url('/login') }}">Sign In</a></li>
                             <li><a href="{{ url('/cart') }}">View Cart</a></li>
-                            <li><a href="{{ url('/track') }}">Track My Order</a></li>
+                            <li><a href="{{ url('/my-orders') }}">Track My Order</a></li>
                             <li><a href="{{ url('/contact-us') }}">Help</a></li>
                             <li><a href="{{ url('/my-orders') }}">My Order</a></li>
                         </ul>
