@@ -294,6 +294,7 @@ class UniformsController extends AppController
 					'color_id.*' => ['distinct','required', Rule::exists(Colours::class,'id')],
 					'gender' => ['nullable'],
 					'sku_number' => ['required'],
+					'ship_to_school' => ['required', 'boolean'],
 	                'sizeData' => ['required', 'array'],
 	                'offer_id' => [
 	                	'nullable',

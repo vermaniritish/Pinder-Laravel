@@ -42,6 +42,7 @@ let order = new Vue({
         non_exchange: 0,
         shop_visible: 0,
         website_visible: 0,
+        ship_to_school: 0,
         size_guide_video: ``,
         selectedProductData: [],
         loadingTable: false,
@@ -183,6 +184,7 @@ let order = new Vue({
                 this.non_exchange = data.non_exchange;
                 this.website_visible = data.website_visible;
                 this.shop_visible = data.shop_visible;
+                this.ship_to_school = data.ship_to_school;
                 this.size_guide_video = data.size_guide_video;
                 await this.updateOffers(data.parent_id || this.selectedProduct);
                 this.selectedOffer = data.offer_id ? String(data.offer_id) : '';
@@ -462,36 +464,41 @@ handleScroll(event) {
             $('#productDropdown').selectpicker('refresh');
         },
         submitForm: async function() {
-            if (!this.loading) {
-                if ($('#product-form').valid()) {
-                    this.loading = true;
-                    let formData = new FormData(document.getElementById('product-form'));
-                    formData.append('sizeData', JSON.stringify(this.selectedSize));
-                    formData.append('color_images', JSON.stringify(this.colorImages));
-                    let response = await fetch(
-                        pageId ? uniformsBaseUrl + '/' + pageId + '/edit' : uniformsBaseUrl + '/add', 
-                        {
-                            method: 'POST',
-                            body: formData,
-                        }
-                    );
-                    response = await response.json();
-                    if(response && response.status)
-                    {
-                        this.loading = false;
-                        set_notification('success', response.message);
+            if (this.loading) return;
 
-                        setTimeout(function () {
-                            window.location.href = (uniformsBaseUrl + '/' + response.id + '/edit');
-                        }, 200)
-                    }else{
-                        this.loading = false;
-                        set_notification('error', response.message);
+            let form = $('#product-form');
+            if (!form.valid()) {
+                form.validate().focusInvalid();
+                set_notification('error', 'Please complete all required fields.');
+                return;
+            }
+
+            this.loading = true;
+            try {
+                let formData = new FormData(document.getElementById('product-form'));
+                formData.append('sizeData', JSON.stringify(this.selectedSize));
+                formData.append('color_images', JSON.stringify(this.colorImages));
+                let response = await fetch(
+                    pageId ? uniformsBaseUrl + '/' + pageId + '/edit' : uniformsBaseUrl + '/add',
+                    {
+                        method: 'POST',
+                        body: formData,
                     }
+                );
+                response = await response.json();
+                if (response && response.status) {
+                    set_notification('success', response.message);
+                    setTimeout(function () {
+                        window.location.href = (uniformsBaseUrl + '/' + response.id + '/edit');
+                    }, 200);
                 } else {
-                    this.loading = false;
-                    return false;
+                    set_notification('error', response && response.message ? response.message : 'Uniform could not be saved.');
                 }
+            } catch (error) {
+                console.error('Uniform save failed:', error);
+                set_notification('error', 'Uniform could not be saved. Please try again.');
+            } finally {
+                this.loading = false;
             }
         }, 
     },

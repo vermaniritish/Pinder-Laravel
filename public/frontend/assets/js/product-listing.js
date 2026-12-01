@@ -241,7 +241,10 @@ if($('#product-page').length)
                     $('body').removeClass('overflow-hidden');
                     this.adding = true;
 
-                    scart = [...scart, ...this.cart];
+                    let cart = localStorage.getItem('cart');
+                    cart = cart ? JSON.parse(cart) : [];
+                    let otherCartItems = cart.filter((item) => item.product_id != this.id);
+                    scart = [...scart, ...this.cart, ...otherCartItems];
                     let response = await fetch(site_url + '/api/orders/add-to-cart', {
                         method: 'POST',
                         headers: {
@@ -250,23 +253,13 @@ if($('#product-page').length)
                         body: JSON.stringify({cart: scart, customization: custmomization}),
                     });
                     response = await response.json();
-                    if(response && response.status)
-                    {
-                        this.cart = response.cart;
+                    if(!response || !response.status) {
+                        this.adding = false;
+                        set_notification('error', response && response.message ? response.message : 'This product cannot be added to your cart.');
+                        return false;
                     }
-                    let cart = localStorage.getItem('cart');
-                    cart = cart ? JSON.parse(cart) : [];
-                    if(cart && cart.length > 0) {
-                        cart = cart.filter((item) => {
-                            return item.product_id != this.id;
-                        })
-                        cart = [...cart, ...this.cart];
-                        localStorage.setItem('cart', JSON.stringify(cart));
-                    }
-                    else {
-                        cart = this.cart;
-                        localStorage.setItem('cart', JSON.stringify(cart));
-                    }
+                    this.cart = response.cart.filter((item) => item.product_id == this.id);
+                    localStorage.setItem('cart', JSON.stringify(response.cart));
                     await sleep(350);
                     minicart.updateCartCount();
                     this.adding = false;
@@ -582,7 +575,10 @@ else if($('#product-cat-page').length)
                         return false;
                     }
 
-                    scart = [...scart, ...this.cart];
+                    let cart = localStorage.getItem('cart');
+                    cart = cart ? JSON.parse(cart) : [];
+                    let otherCartItems = cart.filter((item) => item.product_id != this.id);
+                    scart = [...scart, ...this.cart, ...otherCartItems];
                     let response = await fetch(site_url + '/api/orders/add-to-cart', {
                         method: 'POST',
                         headers: {
@@ -591,23 +587,13 @@ else if($('#product-cat-page').length)
                         body: JSON.stringify({cart: scart}),
                     });
                     response = await response.json();
-                    if(response && response.status)
-                    {
-                        this.cart = response.cart;
+                    if(!response || !response.status) {
+                        this.adding = false;
+                        set_notification('error', response && response.message ? response.message : 'This product cannot be added to your cart.');
+                        return false;
                     }
-                    let cart = localStorage.getItem('cart');
-                    cart = cart ? JSON.parse(cart) : [];
-                    if(cart && cart.length > 0) {
-                        cart = cart.filter((item) => {
-                            return item.product_id != this.id;
-                        })
-                        cart = [...cart, ...this.cart];
-                        localStorage.setItem('cart', JSON.stringify(cart));
-                    }
-                    else {
-                        cart = this.cart;
-                        localStorage.setItem('cart', JSON.stringify(cart));
-                    }
+                    this.cart = response.cart.filter((item) => item.product_id == this.id);
+                    localStorage.setItem('cart', JSON.stringify(response.cart));
                     await sleep(350);
                     minicart.updateCartCount();
                     this.adding = false;
@@ -1826,6 +1812,11 @@ checkoutPage = new Vue({
         dpdEnable: "",
         walletAmount: ``
     },
+    computed: {
+        shipToSchoolOnly: function() {
+            return this.cart.some((item) => Number(item.ship_to_school) === 1);
+        }
+    },
     methods: {
         gstVal() {
             return gstTax();
@@ -1899,6 +1890,7 @@ checkoutPage = new Vue({
                 window.location.href = site_url + '/';
             }
             this.cart = this.handleLogoPrices(cart);
+            this.shippingOptions = this.shipToSchoolOnly ? { value: 'Ship to School', price: 0 } : null;
 
             let coupon = localStorage.getItem('coupon');
             coupon = coupon ? JSON.parse(coupon) : null;
@@ -2008,6 +2000,9 @@ checkoutPage = new Vue({
             let s = [...this.cart];
             s.splice(index, 1);
             this.cart = this.handleLogoPrices(s);
+            if(!this.shipToSchoolOnly) {
+                this.shippingOptions = null;
+            }
             this.store();
         },
         store() {
@@ -2359,6 +2354,12 @@ checkoutPage = new Vue({
         this.logoPricesDynamix = res.logoprices;
         this.isSchoolUniform = res.isSchoolUniform;
         this.shopsAllowed = res.shopSlugs;
+        let shipToSchoolProductIds = new Set((res.shipToSchoolProductIds || []).map((id) => String(id)));
+        cart = cart.map((item) => ({
+            ...item,
+            ship_to_school: shipToSchoolProductIds.has(String(item.product_id)) ? 1 : 0
+        }));
+        localStorage.setItem('cart', JSON.stringify(cart));
         this.initcart();
         this.initAddressSearch('#fname');
         this.initAddressSearch('#lname');

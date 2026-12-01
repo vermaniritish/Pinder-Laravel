@@ -510,6 +510,14 @@
 												</label>
 												<label class="custom-control-label">Visible on shop ?</label>
 											</div>
+											<div class="custom-control">
+												<label class="custom-toggle">
+													<input type="hidden" name="ship_to_school" value="0">
+													<input type="checkbox" name="ship_to_school" v-model="ship_to_school" value="1">
+													<span class="custom-toggle-slider rounded-circle" data-label-off="No" data-label-on="Yes"></span>
+												</label>
+												<label class="custom-control-label">Ship to School</label>
+											</div>
 										</div>
 										
 									</div>
@@ -550,7 +558,7 @@
 							<button 
 								:disabled="loading"
 								type="button" class="btn btn-primary finish-steps float-right"
-								v-on:click="submitForm()">
+								v-on:click.prevent="submitForm">
 								<i class="fa fa-spin fa-spinner" v-if="loading"></i>
 								<i v-else class="fa fa-save"></i> Save 
 							</button>

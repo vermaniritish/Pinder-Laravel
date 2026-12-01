@@ -5,7 +5,7 @@ $logo = Settings::get('logo');
 $companyName = Settings::get('company_name');
 $googleKey = Settings::get('google_api_key');
 $gstTax = Settings::get('gst');
-$version = 4.9;
+$version = 4.93;
 ?>
 <!DOCTYPE html>
 <html>
@@ -136,7 +136,7 @@ $version = 4.9;
 		$method = isset($route[1]) ? $route[1] : null;
 		?>
 		<?php if(strpos(request()->route()->getAction()['as'], 'admin.bulkUniforms') === 0): ?>
-		<script src="<?php echo url('assets/js/uniforms/form.js?v=4.92') ?>"></script>
+		<script src="<?php echo url('assets/js/uniforms/form.js?v=4.93') ?>"></script>
 		<?php elseif(file_exists(public_path('assets/js/' . $action. '.js'))): ?>
 		<script src="<?php echo url('assets/js/' . $action. '.js?v=' . $version) ?>"></script>
 		<?php elseif( (strpos($action, '/add') > -1 || strpos($action, '/edit') > -1)  && file_exists(public_path('assets/js/'.$controller.'/form.js')) ): ?>

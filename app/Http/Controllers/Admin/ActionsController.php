@@ -351,9 +351,18 @@ class ActionsController extends AppController
 	function logoPrices(Request $request)
 	{
 		$logoprices = LogoPrices::get();
+		$schoolRecords = collect();
+		$shopSlugs = [];
+		$shipToSchoolProductIds = [];
 		if($request->ids)
 		{
 			$ids = $request->ids ? explode(",", $request->ids) : [-1];
+			$shipToSchoolProductIds = DB::table('products')
+				->whereIn('id', $ids)
+				->where('is_uniform', 1)
+				->where('ship_to_school', 1)
+				->pluck('id')
+				->all();
 			$schoolRecords = DB::table('products')
 				->join('schools', 'products.school_id', '=', 'schools.id')
 				->whereIn('products.id', $ids)
@@ -383,7 +392,8 @@ class ActionsController extends AppController
 			'status' => 'success',
 			'logoprices' => $logoprices,
 			'isSchoolUniform' => $schoolRecords->count() > 0,
-			'shopSlugs' =>  $shopSlugs 
+			'shopSlugs' => $shopSlugs,
+			'shipToSchoolProductIds' => $shipToSchoolProductIds,
 		]);
 	}
 }

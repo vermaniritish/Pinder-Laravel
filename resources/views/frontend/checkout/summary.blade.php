@@ -105,14 +105,14 @@ $gstTax = Settings::get('gst'); ?>
                     <th width="33%">Shipping & Handling Charges</th>
                     <td colspan="3">
                         <div class="shipping_option">
-                            <div class="custome-radio" v-if="parcelforceEnable">
+                            <div class="custome-radio" v-if="!shipToSchoolOnly && parcelforceEnable">
                                 <input class="form-check-input" required="" type="radio" name="shipping_option" value="parcelforce" id="exampleRadios1a" @change="handleShipping">
                                 <label class="form-check-label" for="exampleRadios1a" data-bs-toggle="collapse" data-target="#parcellavbel"  aria-controls="parcellavbel">{{_currency($settings['shipping_cost_parcelforce'])}} - Ship to Address by Parcel Force</label>
                                 <div class="form-group collapse in" id="parcellavbel">
                                     <p class="text-muted mt-5"></p>
                                 </div>
                             </div>
-                            <div class="custome-radio"  v-if="dpdEnable">
+                            <div class="custome-radio" v-if="!shipToSchoolOnly && dpdEnable">
                                 <input class="form-check-input" required="" type="radio" name="shipping_option" id="dpd" value="dpd" @change="handleShipping">
                                 <?php
                                 $shipping = $settings['shipping_cost_dpd'];
@@ -125,14 +125,14 @@ $gstTax = Settings::get('gst'); ?>
                                     <p class="text-muted mt-5"></p>
                                 </div>
                             </div>
-                            <div class="custome-radio">
-                                <input class="form-check-input" required="" type="radio" name="shipping_option" id="exampleRadios2a" alue="Ship to School"@change="handleShipping">
+                            <div class="custome-radio" v-if="shipToSchoolOnly">
+                                <input class="form-check-input" required="" type="radio" name="shipping_option" id="exampleRadios2a" value="Ship to School" :checked="shipToSchoolOnly" @change="handleShipping">
                                 <label class="form-check-label" for="exampleRadios2a" data-bs-toggle="collapse" data-target="#shiptoschool"  aria-controls="shiptoschool">£0.00 - Ship to School</label>
                                 <div class="form-group collapse in" id="shiptoschool">
                                     <p class="text-muted mt-5"></p>
                                 </div>
                             </div>
-                            <template v-if="!isSchoolUniform || shopsAllowed.length > 0">
+                            <template v-if="!shipToSchoolOnly && (!isSchoolUniform || shopsAllowed.length > 0)">
                             @foreach($shops as $k => $s)
                             <div class="custome-radio" v-if="!isSchoolUniform || shopsAllowed.includes(`{{ $s->slug }}`)">
                                 <input class="form-check-input" required="" type="radio" name="shipping_option" id="exampleRadios3a{{$k}}" @change="handleShipping" value="Collect From {{$s->name}}">

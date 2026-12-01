@@ -1,8 +1,14 @@
 @extends('layouts.frontendlayout')
 @push('meta')
-<title>{{$category->meta_title}}</title>
-<meta name="description" content="{{$category->meta_description}}">
-<meta property="og:title" content="{{$category->meta_title}}">
+@php
+    $pageTitle = data_get($category ?? [], 'meta_title')
+        ?: data_get($category ?? [], 'title')
+        ?: data_get($brand ?? [], 'title', 'Shop');
+    $pageDescription = data_get($category ?? [], 'meta_description', '');
+@endphp
+<title>{{ $pageTitle }}</title>
+<meta name="description" content="{{ $pageDescription }}">
+<meta property="og:title" content="{{ $pageTitle }}">
 <meta property="og:type" content="website">
 @endpush
 @section('content')

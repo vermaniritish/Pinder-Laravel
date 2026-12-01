@@ -158,6 +158,7 @@ class HomeController extends AppController
 			'address'      => ['required'],
 			'postalcode'   => ['required'],
 			'cart'         => ['required', 'array'],
+			'cart.*.product_id' => ['required', 'integer', 'exists:products,id'],
 			'cart.*.quantity' => ['required', 'integer', 'min:1'],
 		]);
 
@@ -173,6 +174,35 @@ class HomeController extends AppController
 
 		if(!$validator->fails())
 		{
+			$cartShipping = $this->getCartShippingDetails($data['cart']);
+			$productsById = $cartShipping['productsById'];
+			$hasShipToSchoolItem = $cartShipping['hasShipToSchoolItem'];
+			$hasOtherItem = $cartShipping['hasOtherItem'];
+
+			if($hasShipToSchoolItem && $hasOtherItem)
+			{
+				return Response()->json([
+					'status' => false,
+					'message' => 'Ship-to-school items must be purchased separately from other products.',
+				]);
+			}
+
+			if($hasShipToSchoolItem && $request->get('shipping_gateway') !== 'Ship to School')
+			{
+				return Response()->json([
+					'status' => false,
+					'message' => 'Please select Ship to School for these items.',
+				]);
+			}
+
+			if(!$hasShipToSchoolItem && $request->get('shipping_gateway') === 'Ship to School')
+			{
+				return Response()->json([
+					'status' => false,
+					'message' => 'Ship to School is not available for the items in your cart.',
+				]);
+			}
+
 			$user = null;
 			if($request->get('token')) {
 				$userId = General::decrypt($request->get('token'));
@@ -405,9 +435,37 @@ class HomeController extends AppController
 	function addToCart(Request $request)
     {
         $data = $request->toArray();
+		$validator = Validator::make($data, [
+			'cart' => ['required', 'array', 'min:1'],
+			'cart.*.product_id' => ['required', 'integer', 'exists:products,id'],
+		]);
+
+		if($validator->fails())
+		{
+			return Response()->json([
+				'status' => false,
+				'message' => current(current($validator->errors()->getMessages())),
+			]);
+		}
+
 		$cart = $data['cart'];
+		$cartShipping = $this->getCartShippingDetails($cart);
+		$productsById = $cartShipping['productsById'];
+		$hasShipToSchoolItem = $cartShipping['hasShipToSchoolItem'];
+		$hasOtherItem = $cartShipping['hasOtherItem'];
+
+		if($hasShipToSchoolItem && $hasOtherItem)
+		{
+			return Response()->json([
+				'status' => false,
+				'message' => 'Ship-to-school items must be purchased separately from other products.',
+			]);
+		}
+
 		foreach($cart as $k => $c)
 		{
+			$product = $productsById->get($c['product_id']);
+			$cart[$k]['ship_to_school'] = $this->isShipToSchoolProduct($product);
 			$colorImages = Products::select(['color_images'])->where('id', $c['product_id'])->limit(1)->pluck('color_images')->first();
 			$colorImages = $colorImages ? $colorImages : null;
 			
@@ -430,6 +488,40 @@ class HomeController extends AppController
 				'cart' => array_values($cart)
 			]);
     }
+
+	private function isShipToSchoolProduct($product)
+	{
+		return $product && (int)$product->is_uniform === 1 && (int)$product->ship_to_school === 1;
+	}
+
+	private function getCartShippingDetails(array $cart)
+	{
+		$productIds = array_values(array_unique(array_column($cart, 'product_id')));
+		$productsById = DB::table('products')
+			->whereIn('id', $productIds)
+			->get(['id', 'is_uniform', 'ship_to_school'])
+			->keyBy('id');
+		$hasShipToSchoolItem = false;
+		$hasOtherItem = false;
+
+		foreach($productIds as $productId)
+		{
+			if($this->isShipToSchoolProduct($productsById->get($productId)))
+			{
+				$hasShipToSchoolItem = true;
+			}
+			else
+			{
+				$hasOtherItem = true;
+			}
+		}
+
+		return [
+			'productsById' => $productsById,
+			'hasShipToSchoolItem' => $hasShipToSchoolItem,
+			'hasOtherItem' => $hasOtherItem,
+		];
+	}
 
 	protected function offerPrice($item)
 	{
