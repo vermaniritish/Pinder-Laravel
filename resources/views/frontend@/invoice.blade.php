@@ -64,7 +64,10 @@
 				<?php foreach($listing as $row): ?>
 				<tr>
 					<td style="padding: 5px; vertical-align: top;">
-						<b> {{$row->product_title}}<br/> {{ $row->product ? $row->product->sku_number : '' }}</b></td>
+						<b> {{$row->product_title}}<br/> {{ $row->product ? $row->product->sku_number : '' }}
+						@if($row->product && $row->product->school)
+						<br/>School: {{ $row->product->school->name }}
+						@endif</b></td>
 					<td style="padding: 5px; vertical-align: top;">
 						{{$row->color}}
 					</td>

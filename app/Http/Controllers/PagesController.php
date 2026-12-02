@@ -251,7 +251,7 @@ class PagesController extends BaseController
             $where = ['order_products.order_id' => $order->id];
             $listing = OrderProductRelation::getListing($request, $where);
             $logo = Settings::get('logo');
-            $html = view('frontend.invoice', ['order' => $order, 'listing' => $listing, 'logo' => $logo])->render();
+            $html = view('frontend@.invoice', ['order' => $order, 'listing' => $listing, 'logo' => $logo])->render();
             $mpdf = new \Mpdf\Mpdf([
                 'tempDir' => public_path('/uploads'),
                 'mode' => 'utf-8', 
