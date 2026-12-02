@@ -19,6 +19,7 @@ $gstTax = Settings::get('gst'); ?>
                     <td class="image product-thumbnail" width="20%"><img :src="getImagePath(c.image)" alt="#"></td>
                     <td width="45%">
                         <h5><a :href="'/' + c.slug">@{{c.title}}</a></h5> <br /><span class="product-qty"> @{{c.quantity && c.quantity > 0 ? c.quantity : ``}} x £@{{ c.price }}</span>
+                        <p v-if="c.school_name" class="font-xs">School: @{{ c.school_name }}</p>
                         <p class="font-xs">SKU: @{{c.sku_number}}, Size: @{{c.size_title}}, Length: @{{c.length}}, Color: @{{c.color}}</p>
                         <div class="font-xs" v-if="c.customization && c.customization.length > 0">
                             <span class="position-relative popover-block">

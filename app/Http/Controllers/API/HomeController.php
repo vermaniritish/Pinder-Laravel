@@ -466,6 +466,7 @@ class HomeController extends AppController
 		{
 			$product = $productsById->get($c['product_id']);
 			$cart[$k]['ship_to_school'] = $this->isShipToSchoolProduct($product);
+			$cart[$k]['school_name'] = $product->school_name;
 			$colorImages = Products::select(['color_images'])->where('id', $c['product_id'])->limit(1)->pluck('color_images')->first();
 			$colorImages = $colorImages ? $colorImages : null;
 			
@@ -498,8 +499,9 @@ class HomeController extends AppController
 	{
 		$productIds = array_values(array_unique(array_column($cart, 'product_id')));
 		$productsById = DB::table('products')
-			->whereIn('id', $productIds)
-			->get(['id', 'is_uniform', 'ship_to_school'])
+			->leftJoin('schools', 'schools.id', '=', 'products.school_id')
+			->whereIn('products.id', $productIds)
+			->get(['products.id', 'is_uniform', 'ship_to_school', 'schools.name as school_name'])
 			->keyBy('id');
 		$hasShipToSchoolItem = false;
 		$hasOtherItem = false;
