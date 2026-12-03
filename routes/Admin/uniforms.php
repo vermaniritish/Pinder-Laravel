@@ -4,6 +4,9 @@ use App\Http\Controllers\Admin\Products\UniformsController;
 Route::get('/uniforms', '\App\Http\Controllers\Admin\Products\UniformsController@index')
     ->name('admin.uniforms');
 
+Route::get('/uniforms/product-price-report', '\App\Http\Controllers\Admin\Products\UniformsController@productPriceReport')
+    ->name('admin.uniforms.productPriceReport');
+
 Route::get('/uniforms/add', '\App\Http\Controllers\Admin\Products\UniformsController@add')
     ->name('admin.uniforms.add');
 

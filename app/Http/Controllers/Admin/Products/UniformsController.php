@@ -28,6 +28,7 @@ use App\Models\Admin\ProductSubCategories;
 use App\Models\Admin\ProductSubCategoryRelation;
 use App\Models\Admin\Sizes;
 use App\Models\Admin\Offers;
+use Illuminate\Support\Facades\DB;
 
 class UniformsController extends AppController
 {
@@ -144,6 +145,74 @@ class UniformsController extends AppController
 	    	);
 	    }
     }
+
+	public function productPriceReport(Request $request)
+	{
+		if(!Permissions::hasPermission('uniforms', 'listing'))
+		{
+			$request->session()->flash('error', 'Permission denied.');
+			return redirect()->route('admin.dashboard');
+		}
+
+		$products = Products::select(['id', 'title', 'sku_number', 'price'])
+			->whereNull('parent_id')
+			->orderBy('title', 'asc')
+			->get();
+		$selectedProduct = null;
+		$uniforms = collect();
+		$sizesByUniform = collect();
+
+		if($request->filled('product_id'))
+		{
+			$selectedProduct = Products::select(['id', 'title', 'sku_number', 'price'])
+				->whereNull('parent_id')
+				->find($request->get('product_id'));
+
+			if(!$selectedProduct)
+			{
+				abort(404);
+			}
+
+			$uniforms = DB::table('products')
+				->leftJoin('schools', 'schools.id', '=', 'products.school_id')
+				->where('products.parent_id', $selectedProduct->id)
+				->where('products.is_uniform', 1)
+				->orderBy('schools.name')
+				->orderBy('products.title')
+				->get([
+					'products.id',
+					'products.title',
+					'products.sku_number',
+					'products.price',
+					'schools.name as school_name',
+				]);
+
+			if($uniforms->isNotEmpty())
+			{
+				$sizesByUniform = DB::table('product_sizes')
+					->leftJoin('colours', 'colours.id', '=', 'product_sizes.color_id')
+					->whereIn('product_sizes.product_id', $uniforms->pluck('id'))
+					->orderBy('product_sizes.product_id')
+					->orderBy('product_sizes.size_title')
+					->get([
+						'product_sizes.product_id',
+						'product_sizes.size_title',
+						'product_sizes.length',
+						'product_sizes.price',
+						'product_sizes.sale_price',
+						'colours.title as color',
+					])
+					->groupBy('product_id');
+			}
+		}
+
+		return view('admin.uniforms.productPriceReport', [
+			'products' => $products,
+			'selectedProduct' => $selectedProduct,
+			'uniforms' => $uniforms,
+			'sizesByUniform' => $sizesByUniform,
+		]);
+	}
 
     function filters()
     {

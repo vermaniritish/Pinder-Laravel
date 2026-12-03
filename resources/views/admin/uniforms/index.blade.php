@@ -8,6 +8,7 @@
 						<h6 class="h2 text-white d-inline-block mb-0">Manage {{ $moduleTitle }}</h6>
 					</div>
 					<div class="col-lg-6 col-5 text-right">
+						<a href="<?php echo route('admin.uniforms.productPriceReport') ?>" class="btn btn-neutral"><i class="fas fa-file-alt"></i> Product Uniform Price Report</a>
 						<?php if(Permissions::hasPermission('uniforms', 'create')): ?>
 						<a href="<?php echo route('admin.uniforms.add') ?>" class="btn btn-neutral"><i class="fas fa-plus"></i> New Uniform</a>
 						<a href="<?php echo route('admin.bulkUniforms.add') ?>" class="btn btn-neutral"><i class="fas fa-plus"></i> New Bulk Uniform</a>
