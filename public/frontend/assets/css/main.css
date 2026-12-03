@@ -9464,6 +9464,10 @@ span.fi-rs-apps {
 }
 
 @media only screen and (max-width: 768px) {
+  .home-slider .banner-img.banner-1.home-3,
+  .home-slider .banner-img.banner-2 {
+    height: auto;
+  }
   .logo.logo-width-1 {
     margin-right: 0;
   }
