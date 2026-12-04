@@ -86,6 +86,29 @@ class HomeController extends BaseController
 		]);
     }
 
+    public function productListing(Request $request, $slug)
+    {
+		$category = ProductCategories::where('slug', $slug)->where('status', 1)->first();
+		if ($category) {
+			return $this->listing($request, $category->slug);
+		}
+
+		$subCategory = ProductSubCategories::with('category')
+			->where('slug', $slug)
+			->where('status', 1)
+			->first();
+
+		if ($subCategory) {
+			if (!$subCategory->category || !$subCategory->category->status) {
+				abort(404);
+			}
+
+			return $this->listing($request, $subCategory->category->slug, $subCategory->slug);
+		}
+
+		return $this->listing($request, $slug);
+    }
+
     public function listing(Request $request, $category, $subCategory = null)
     {
 		$previewInactive = $request->boolean('preview');
