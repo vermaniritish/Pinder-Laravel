@@ -1,10 +1,14 @@
 @extends('layouts.frontendlayout')
 @push('meta')
 @php
-    $pageTitle = data_get($category ?? [], 'meta_title')
-        ?: data_get($category ?? [], 'title')
-        ?: data_get($brand ?? [], 'title', 'Shop');
-    $pageDescription = data_get($category ?? [], 'meta_description', '');
+    $pageTitle = !empty($tagPage)
+        ? $tag->name . ' Products'
+        : (data_get($category ?? [], 'meta_title')
+            ?: data_get($category ?? [], 'title')
+            ?: data_get($brand ?? [], 'title', 'Shop'));
+    $pageDescription = !empty($tagPage)
+        ? 'Products tagged ' . $tag->name
+        : data_get($category ?? [], 'meta_description', '');
 @endphp
 <title>{{ $pageTitle }}</title>
 <meta name="description" content="{{ $pageDescription }}">
@@ -24,7 +28,7 @@
         <section class="mt-50 mb-50">
             <div class="container">
                 <div class="row flex-row-reverse">
-                    <div class="{{ $brandPage ? 'col-lg-12' : 'col-lg-9' }}">
+                    <div class="{{ $brandPage || !empty($tagPage) ? 'col-lg-12' : 'col-lg-9' }}">
                         @if($brandPage)
                         <div class="shop-product-fillter mb-2">
                             <div class="totall-product d-flex flex-row align-items-center gap-2">
@@ -32,6 +36,12 @@
                                 <p class="text-brand"><img src="{{ url($brand->image) }}" alt="{{ $brand->title }}" style="height: 60px;"></p>
                                 @endif
                                 <p  class="text-brand">{{ $brand->title }}</p>
+                            </div>
+                        </div>
+                        @elseif(!empty($tagPage))
+                        <div class="shop-product-fillter mb-2">
+                            <div class="totall-product">
+                                <h1 class="text-brand">{{ $tag->name }}</h1>
                             </div>
                         </div>
                         @endif
@@ -79,7 +89,7 @@
                             </nav>
                         </div>
                     </div>
-                    @if(!$brandPage)
+                    @if(!$brandPage && empty($tagPage))
                     <div class="col-lg-3 primary-sidebar sticky-sidebar" v-if="!searchPage">
 						@include('frontend.products.sidebar')
                     </div>
@@ -93,4 +103,5 @@
 <script>var cId = "{{$category ? $category->id : ''}}";</script>
 <script>var brandSlug = "{{isset($brand) && $brand ? $brand->slug : ''}}";</script>
 <script>var brandPage = "{{$brandPage ? 'true' : 'false'}}";</script>
+<script>var productTagId = @json(!empty($tagPage) ? $tag->id : null);</script>
 @endpush

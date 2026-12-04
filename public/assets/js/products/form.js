@@ -23,7 +23,6 @@ let order = new Vue({
         url: '',
         selectedSubCategory: [],
         description: null,
-        tags: null,
         sku_number: null,
         availableColors: JSON.parse($('#availableColor').text()),
         short_description: '',
@@ -75,7 +74,16 @@ let order = new Vue({
             // this.$set(this.selectedSize, colorSelectedId, sizes);
         },
         initTagIt: function () {
-            $(".tag").tagit();
+            $(".tag").tagit({
+                tagSource: function(request, response) {
+                    $.getJSON(admin_url + "/products/tags/suggestions", {
+                        term: request.term
+                    }).done(response).fail(function() {
+                        set_notification('error', 'Unable to load tag suggestions.');
+                        response([]);
+                    });
+                }
+            });
         },
         initBasics: function () {
             setTimeout(function () {

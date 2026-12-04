@@ -19,6 +19,17 @@ class Products extends AdminProducts
     protected $table = 'products';
     protected $primaryKey = 'id';
     public $timestamps = false;
+
+    private static function applyProductTagFilter($listing, Request $request)
+    {
+        $tagId = filter_var($request->get('tag_id'), FILTER_VALIDATE_INT, [
+            'options' => ['min_range' => 1],
+        ]);
+
+        if ($tagId !== false) {
+            $listing->whereJsonContains('products.tags', $tagId);
+        }
+    }
     
 
     /**
@@ -140,6 +151,7 @@ class Products extends AdminProducts
             ->leftJoin('products as parent_product', 'parent_product.id', '=', 'products.parent_id')
             ->leftJoin('product_categories', 'product_categories.id', '=', 'products.category_id')
             ->where('products.website_visible', 1);
+        self::applyProductTagFilter($listing, $request);
 
     	if($request->get('cId') || $request->get('categories') || $request->get('brands'))
     	{
@@ -303,6 +315,7 @@ class Products extends AdminProducts
 
     	$listing = Products::select($select)
             ->leftJoin('product_categories', 'product_categories.id', '=', 'products.category_id');
+        self::applyProductTagFilter($listing, $request);
 
     	if($request->get('cId') || $request->get('categories') || $request->get('brands'))
     	{

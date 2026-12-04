@@ -21,6 +21,7 @@ use App\Models\Admin\Permissions;
 use App\Models\Admin\AdminAuth;
 use App\Libraries\General;
 use App\Models\Admin\Products;
+use App\Models\Admin\ProductTag;
 use App\Models\Admin\ProductCategories;
 use App\Models\Admin\ProductCategoryRelation;
 use App\Models\Admin\Admins;
@@ -220,6 +221,21 @@ class ProductsController extends AppController
 		}
     }
 
+    function tagSuggestions(Request $request)
+    {
+        $term = trim((string) $request->query('term', ''));
+        if ($term === '') {
+            return response()->json([]);
+        }
+
+        $tags = ProductTag::where('name', 'LIKE', '%' . $term . '%')
+            ->orderBy('name')
+            ->limit(20)
+            ->pluck('name');
+
+        return response()->json($tags);
+    }
+
     function add(Request $request)
     {
     	if(!Permissions::hasPermission('products', 'create'))
@@ -240,7 +256,7 @@ class ProductsController extends AppController
 				$data['sizeData'] = json_decode($data['sizeData'], true);
 				$sizeData = $data['sizeData'];
 			}
-			if (isset($data['tags']) && $data['tags']) {
+			if (isset($data['tags']) && is_string($data['tags']) && $data['tags']) {
 				$data['tags'] = explode(',', $data['tags']);
 			}
 			if (isset($data['color_id']) && $data['color_id']) {
@@ -273,6 +289,7 @@ class ProductsController extends AppController
 
 	        if(!$validator->fails())
 	        {
+				$data['tags'] = ProductTag::resolveIds($data['tags'] ?? []);
 				unset($data['size']);
 				unset($data['sizeData']);
 				unset($data['color_id']);
@@ -411,7 +428,7 @@ class ProductsController extends AppController
 					$data['sizeData'] = json_decode($data['sizeData'], true);
 					$sizeData = $data['sizeData'];
 				}
-				if (isset($data['tags']) && $data['tags']) {
+				if (isset($data['tags']) && is_string($data['tags']) && $data['tags']) {
 					$data['tags'] = explode(',', $data['tags']);
 				}
 				if(isset($data['sub_category']) && $data['sub_category']) {
@@ -507,6 +524,7 @@ class ProductsController extends AppController
 							'id' => $product->id
 						]);
 					} else {
+						$data['tags'] = ProductTag::resolveIds($data['tags'] ?? []);
 						if(Products::modify($id, $data))
 						{
 							if (!empty($sizeData)) {
@@ -550,6 +568,7 @@ class ProductsController extends AppController
 			    }
 			}
 
+			$product->tags = ProductTag::namesFor($product->tags);
 			$categories = ProductCategories::getAll(
 	    		[
 	    			'product_categories.id',

@@ -21,6 +21,7 @@ use App\Models\API\ProductCategories;
 use App\Models\Admin\OrderProductRelation;
 use App\Models\Admin\Orders;
 use App\Models\Admin\HomePage;
+use App\Models\Admin\ProductTag;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 
@@ -223,10 +224,14 @@ class HomeController extends BaseController
 			$product->colors = $product->colors
     ->sortBy('title', SORT_NATURAL | SORT_FLAG_CASE)
     ->values();
+			$productTags = ProductTag::whereIn('id', $product->tags ?: [])
+				->orderBy('name')
+				->get(['id', 'name']);
             return view('frontend.products.detail', [
                 'product' => $product,
 				'isUniformPage' => $product->school_id,
                 'similarProducts' => $similarProducts,
+				'productTags' => $productTags,
 				'offer' => $offer,
                 'logoOptions' => [
                     'category' => $logooption,
@@ -273,6 +278,21 @@ class HomeController extends BaseController
             ]);
         }
     }
+
+	public function productTag(Request $request, $tagName)
+	{
+		$tag = ProductTag::where('name', $tagName)->firstOrFail();
+
+		return view('frontend.products.index', [
+			'tag' => $tag,
+			'tagPage' => true,
+			'category' => null,
+			'subCategory' => null,
+			'brands' => [],
+			'categories' => [],
+			'brandPage' => false,
+		]);
+	}
 
     public function newsletter(Request $request)
     {

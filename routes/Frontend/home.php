@@ -89,6 +89,9 @@ Route::get('/fetch-sub-categories/{id}', '\App\Http\Controllers\PagesController@
 Route::get('/brand/{slug}', '\App\Http\Controllers\HomeController@brands')
     ->name('home.brand');
 
+Route::get('/tag/{tagName}', '\App\Http\Controllers\HomeController@productTag')
+    ->name('home.tag');
+
 Route::get('/product/{slug}', '\App\Http\Controllers\HomeController@productListing')
     ->name('home.product');
 

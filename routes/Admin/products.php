@@ -5,6 +5,9 @@ use App\Http\Controllers\Admin\Products\ProductsController;
 Route::get('/products', '\App\Http\Controllers\Admin\Products\ProductsController@index')
     ->name('admin.products');
 
+Route::get('/products/tags/suggestions', '\App\Http\Controllers\Admin\Products\ProductsController@tagSuggestions')
+    ->name('admin.products.tags.suggestions');
+
 Route::get('/products/add', '\App\Http\Controllers\Admin\Products\ProductsController@add')
     ->name('admin.products.add');
 

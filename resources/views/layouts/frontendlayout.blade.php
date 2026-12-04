@@ -5,7 +5,7 @@ $logo = Settings::get('logo');
 $companyName = Settings::get('company_name');
 $googleKey = Settings::get('google_api_key');
 $gstTax = Settings::get('gst');
-$version = '3.18';
+$version = '3.19';
 ?>
 <!DOCTYPE html>
 <html class="no-js" lang="en">

@@ -187,7 +187,8 @@
 									<div class="col-lg-6">
 										<div class="form-group">
 											<label class="form-control-label" for="input-tags">Tag</label>
-											<input type="text" class="form-control tag" name="tags" v-model="tags" placeholder="Enter tags here." value="{{ old('tags') }}">
+											<?php $productTags = isset($product) && is_array($product->tags) ? implode(',', $product->tags) : ''; ?>
+											<input type="text" class="form-control tag" name="tags" placeholder="Enter tags here." value="{{ old('tags', $productTags) }}">
 											@error('tags.*')
 												<small class="text-danger">{{ $message }}</small>
 											@enderror

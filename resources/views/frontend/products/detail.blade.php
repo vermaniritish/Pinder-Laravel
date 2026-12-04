@@ -170,6 +170,14 @@ $nonExchange = $product->non_exchange || $product->sizes->filter(function ($size
                                         </div>
                                         @endif
                                     </div>
+                                    @if($productTags->isNotEmpty())
+                                    <div class="product-tags mb-20">
+                                        <strong>Tags:</strong>
+                                        @foreach($productTags as $tag)
+                                        <a class="text-brand mr-10" href="{{ route('home.tag', ['tagName' => $tag->name]) }}">{{ $tag->name }}</a>
+                                        @endforeach
+                                    </div>
+                                    @endif
 
                                     <div style="padding-bottom:10px;">
                                         <strong class="mr-10">Color</strong>: @{{ colorTitle ? colorTitle : '' }}
