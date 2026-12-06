@@ -116,7 +116,8 @@ $newProducts = Products::getListing(request(), [
     @endif
     @if($rightTopSlide)
     <div class="banner-img banner-1 wow fadeIn  animated home-3 w-100">
-        <img class="border-radius-10 w-100" src="{{ url($rightTopSlide->image) }}" alt="">
+        <a class="banner-img-link" href="{{ $rightTopSlide->button_url }}" aria-label="{{ $rightTopSlide->button_title }}">
+        <img class="border-radius-10 w-100" src="{{ url($rightTopSlide->image) }}" alt=""></a>
         <div class="banner-text">
             <span>{{$rightTopSlide->label}}</span>
             <h4><?php echo nl2br($rightTopSlide->heading) ?></h4>
@@ -126,7 +127,8 @@ $newProducts = Products::getListing(request(), [
     @endif
     @if($rightBottomSlide)
     <div class="banner-img banner-2 wow fadeIn  animated mb-0 w-100">
-        <img class="border-radius-10 w-100" src="{{ url($rightBottomSlide->image) }}" alt="">
+        <a class="banner-img-link" href="{{ $rightBottomSlide->button_url }}" aria-label="{{ $rightBottomSlide->button_title }}">
+        <img class="border-radius-10 w-100" src="{{ url($rightBottomSlide->image) }}" alt=""></a>
         <div class="banner-text">
             <span>{{$rightBottomSlide->label}}</span>
             <h4><?php echo nl2br($rightBottomSlide->heading) ?></h4>

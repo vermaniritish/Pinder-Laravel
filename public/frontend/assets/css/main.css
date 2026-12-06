@@ -3132,6 +3132,15 @@ table .product-thumbnail img {
   clear: both;
 }
 
+.banner-img > .banner-img-link {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+}
+
 .banner-img:hover img {
   opacity: 0.9;
 }
