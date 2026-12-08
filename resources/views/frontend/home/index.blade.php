@@ -6,6 +6,40 @@
 <meta property="og:title" content="Pinders Schoolwear | Official School Uniforms Online">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.pindersschoolwear.com/">
+<style>
+    #homepage-popup .homepage-popup-layout {
+        display: flex;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    #homepage-popup .homepage-popup-layout > div {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+
+    #homepage-popup .homepage-popup-image img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    #homepage-popup .homepage-popup-copy {
+        overflow-wrap: anywhere;
+    }
+
+    @media (max-width: 575.98px) {
+        #homepage-popup .homepage-popup-layout {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        #homepage-popup .homepage-popup-layout > div {
+            flex: 1 1 auto;
+            width: 100%;
+        }
+    }
+</style>
 @endpush
 @section('content')
 
@@ -296,5 +330,43 @@
                 </div>
             </div>
         </section>
+        @endif
+        @if(HomePage::get('homepage_popup_enabled'))
+        <div class="modal fade" id="homepage-popup" tabindex="-1" aria-label="Homepage promotion" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header border-0 pb-0">
+                        @if(HomePage::get('homepage_popup_title'))
+                        <h5 class="modal-title">{{ HomePage::get('homepage_popup_title') }}</h5>
+                        @endif
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body pt-3">
+                        <div class="homepage-popup-layout" style="display:block">
+                            @if(HomePage::get('homepage_popup_image'))
+                            <div class="homepage-popup-image">
+                                <img class="img-fluid w-100" src="{{ url(HomePage::get('homepage_popup_image')) }}" alt="{{ HomePage::get('homepage_popup_title') ?: 'Homepage promotion' }}">
+                            </div>
+                            @endif
+                            @if(HomePage::get('homepage_popup_content'))
+                            <div class="homepage-popup-copy">
+                                {!! HomePage::get('homepage_popup_content') !!}
+                            </div>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        @push('afterscripts')
+        <script>
+            window.setTimeout(function () {
+                var popup = document.getElementById('homepage-popup');
+                if (popup) {
+                    new bootstrap.Modal(popup).show();
+                }
+            }, 1000);
+        </script>
+        @endpush
         @endif
 @endsection

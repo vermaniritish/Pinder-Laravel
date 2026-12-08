@@ -369,6 +369,62 @@
 							</div>
 						</div>
 						<hr class="my-4" />
+						<h6 class="heading-small text-muted mb-4">Homepage Popup</h6>
+						<div class="pl-lg-4">
+							<div class="row">
+								<div class="col-md-12">
+									<div class="form-group">
+										<label class="custom-toggle">
+											<input type="hidden" name="homepage_popup_enabled" value="0">
+											<input type="checkbox" name="homepage_popup_enabled" value="1" {{ HomePage::get('homepage_popup_enabled') ? 'checked' : '' }}>
+											<span class="custom-toggle-slider rounded-circle" data-label-off="No" data-label-on="Yes"></span>
+										</label>
+										<label class="custom-control-label">Show popup on homepage</label>
+									</div>
+								</div>
+								<div class="col-md-6">
+									<div class="form-group">
+										<label class="form-control-label" for="homepage-popup-title">Popup title</label>
+										<input type="text" class="form-control" id="homepage-popup-title" name="homepage_popup_title" value="{{ HomePage::get('homepage_popup_title') }}">
+									</div>
+									<div class="form-group">
+										<label class="form-control-label" for="homepage-popup-content">Popup content</label>
+										<textarea rows="5" class="form-control" id="editor1" name="homepage_popup_content">{{ HomePage::get('homepage_popup_content') }}</textarea>
+									</div>
+								</div>
+								<div class="col-md-6">
+									<div class="form-group">
+										<label class="form-control-label">Popup image</label>
+										<div
+											class="upload-image-section"
+											data-type="image"
+											data-multiple="false"
+											data-path="home"
+											data-resize-large="800*600"
+										>
+											<div class="upload-section">
+												<div class="button-ref mb-3">
+													<button class="btn btn-icon btn-primary btn-lg" type="button">
+														<span class="btn-inner--icon"><i class="fas fa-upload"></i></span>
+														<span class="btn-inner--text">Upload Image</span>
+													</button>
+													<p><small>Recommended Size: 800px * 600px</small></p>
+												</div>
+												<div class="progress d-none">
+													<div class="progress-bar bg-default" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="width: 0%;"></div>
+												</div>
+											</div>
+											<?php $popupImage = HomePage::get('homepage_popup_image'); ?>
+											<textarea class="d-none" name="homepage_popup_image"><?php echo $popupImage ?></textarea>
+											<div class="show-section <?php echo !$popupImage ? 'd-none' : '' ?>">
+												@include('admin.partials.previewFileRender', ['file' => $popupImage])
+											</div>
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						<hr class="my-4" />
 						<button href="#" class="btn btn-sm py-2 px-3 btn-primary float-right">
 							<i class="fa fa-save"></i> Submit
 						</button>
