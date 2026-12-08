@@ -10740,3 +10740,123 @@ color: #FFF;
 [class*="col-"] > .product-cart-wrap .product-price {
   margin-top: auto !important;
 }
+
+
+/* Backdrop: brand-tinted + soft blur */
+#homepage-popup.modal {
+  background: rgba(10, 30, 28, .55);
+  backdrop-filter: blur(3px);
+}
+
+/* Width + smooth open animation */
+#homepage-popup .modal-dialog {
+  max-width: 620px;
+  padding: 0 12px;
+}
+#homepage-popup.fade .modal-dialog {
+  transform: translateY(16px) scale(.97);
+  transition: transform .3s ease, opacity .3s ease;
+}
+#homepage-popup.show .modal-dialog {
+  transform: none;
+}
+
+/* Card */
+#homepage-popup .modal-content {
+  border: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, .3);
+}
+
+/* Header bar in brand teal */
+#homepage-popup .modal-header {
+  background: linear-gradient(135deg, #088178, #0a6b64);
+  padding: 16px 56px 16px 22px !important;
+  position: relative;
+}
+#homepage-popup .modal-title {
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* Round white close button */
+#homepage-popup .btn-close {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, .18);
+  background-size: 11px;
+  filter: invert(1) grayscale(1) brightness(2);
+  opacity: 1;
+  transition: background-color .2s;
+}
+#homepage-popup .btn-close:hover {
+  background-color: rgba(255, 255, 255, .35);
+}
+
+/* Scrollable body with slim teal scrollbar */
+#homepage-popup .modal-body {
+  padding: 0 !important;
+  max-height: min(75vh, 720px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #088178 transparent;
+}
+#homepage-popup .modal-body::-webkit-scrollbar { width: 6px; }
+#homepage-popup .modal-body::-webkit-scrollbar-thumb {
+  background: #088178;
+  border-radius: 6px;
+}
+
+/* Image goes edge to edge */
+#homepage-popup .homepage-popup-image img {
+  display: block;
+  width: 100%;
+  border-radius: 0;
+}
+
+/* Text */
+#homepage-popup .homepage-popup-copy {
+  padding: 22px 26px 26px;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: #3a3a3a;
+}
+#homepage-popup .homepage-popup-copy p { margin: 0; }
+
+/* Bold headings in the admin text become teal label "pills",
+   each on its own line */
+#homepage-popup .homepage-popup-copy b,
+#homepage-popup .homepage-popup-copy strong {
+  display: inline-block;
+  margin: 6px 100% 6px 0;   /* 100% right margin pushes following text to next line */
+  white-space: nowrap;
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: #e8f4f3;
+  color: #088178;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: .06em;
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+  #homepage-popup .modal-title { font-size: 13.5px; }
+  #homepage-popup .homepage-popup-copy {
+    padding: 18px 18px 22px;
+    font-size: 14px;
+  }
+}
