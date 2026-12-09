@@ -172,13 +172,42 @@ class SettingsController extends AppController
     	if($request->isMethod('post'))
     	{
     		$data = $request->toArray();
-    		$validator = Validator::make(
-	            $request->toArray(),
-	            [
-	                'email_method' => 'required',
-	                'from_email' => 'required',
-	            ]
-	        );
+            $emailMethod = $request->input('email_method');
+
+            $rules = [
+                'email_method' => ['required', Rule::in(['smtp', 'sendgrid', 'resend'])],
+                'from_email' => 'required|email',
+                'resend_api_key' => 'nullable|string',
+            ];
+            if($emailMethod === 'smtp')
+            {
+                $rules = array_merge($rules, [
+                    'smtp_host' => 'required|string',
+                    'smtp_port' => 'required|integer|between:1,65535',
+                    'smtp_encryption' => 'required|in:ssl,tls',
+                    'smtp_username' => 'required|string',
+                    'smtp_email' => 'required|email',
+                    'smtp_password' => 'nullable|string',
+                ]);
+            }
+            elseif($emailMethod === 'sendgrid')
+            {
+                $rules = array_merge($rules, [
+                    'sendgrid_email' => 'required|email',
+                    'sendgrid_api_key' => 'required|string',
+                ]);
+            }
+
+            $validator = Validator::make($request->toArray(), $rules);
+            $validator->after(function ($validator) use ($request) {
+                if (
+                    $request->input('email_method') === 'resend'
+                    && !$request->filled('resend_api_key')
+                    && !Settings::get('resend_api_key')
+                ) {
+                    $validator->errors()->add('resend_api_key', 'A Resend API key is required.');
+                }
+            });
 
 	        if(!$validator->fails())
 	        {
@@ -191,6 +220,13 @@ class SettingsController extends AppController
 	        	}
 	        	unset($data['smtp_password']);
 
+                $resendApiKey = null;
+                if(isset($data['resend_api_key']) && $data['resend_api_key'])
+                {
+                    $resendApiKey = $data['resend_api_key'];
+                }
+                unset($data['resend_api_key']);
+
 	        	foreach($data as $key => $value) {
 	        		Settings::put($key, $value);
 	        	}
@@ -201,12 +237,17 @@ class SettingsController extends AppController
 	        		Settings::put('smtp_password', $password);
 	        	}
 
-        		$request->session()->flash('success', 'Password updated successfully.');
+                if(isset($resendApiKey) && $resendApiKey)
+                {
+                    Settings::put('resend_api_key', General::encrypt($resendApiKey));
+                }
+
+                $request->session()->flash('success', 'Email settings updated successfully.');
         		return redirect()->route('admin.settings');
 			}
 			else
 			{
-				$request->session()->flash('error', 'Please provide valid inputs.');
+				$request->session()->flash('error', $validator->errors()->first());
 			    	return redirect()->back()->withErrors($validator)->withInput();
 			}
 		}

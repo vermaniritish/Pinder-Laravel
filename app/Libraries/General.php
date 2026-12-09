@@ -156,20 +156,37 @@ class General
 
 		if($log)
 		{
-			if($emailMethod == 'smtp')
+			if($emailMethod == 'smtp' || $emailMethod == 'resend')
 			{
 				$company = Settings::get('company_name');
 
 				/** OVERWRITE SMTP SETTIGS AS WE HAVE IN DB. CHECK config/mail.php **/
-				$password = Settings::get('smtp_password');
-				$password = $password ? General::decrypt($password) : "";
-				config([
-					'mail.mailers.smtp.host' => Settings::get('smtp_host'),
-					'mail.mailers.smtp.port' => Settings::get('smtp_port'),
-					'mail.mailers.smtp.encryption' => Settings::get('smtp_encryption'),
-					'mail.mailers.smtp.username' => Settings::get('smtp_username'),
-					'mail.mailers.smtp.password' => $password,
-				]);
+				if($emailMethod == 'resend')
+				{
+					$apiKey = Settings::get('resend_api_key');
+					$password = $apiKey ? General::decrypt($apiKey) : "";
+					$mailerConfig = [
+						'mail.mailers.smtp.host' => 'smtp.resend.com',
+						'mail.mailers.smtp.port' => 587,
+						'mail.mailers.smtp.encryption' => 'tls',
+						'mail.mailers.smtp.username' => 'resend',
+						'mail.mailers.smtp.password' => $password,
+					];
+				}
+				else
+				{
+					$password = Settings::get('smtp_password');
+					$password = $password ? General::decrypt($password) : "";
+					$mailerConfig = [
+						'mail.mailers.smtp.host' => Settings::get('smtp_host'),
+						'mail.mailers.smtp.port' => Settings::get('smtp_port'),
+						'mail.mailers.smtp.encryption' => Settings::get('smtp_encryption'),
+						'mail.mailers.smtp.username' => Settings::get('smtp_username'),
+						'mail.mailers.smtp.password' => $password,
+					];
+				}
+				config($mailerConfig);
+				Mail::purge('smtp');
 				/** OVERWRITE SMTP SETTIGS AS WE HAVE IN DB. CHECK config/mail.php **/
 
 				$mail = Mail::mailer('smtp')

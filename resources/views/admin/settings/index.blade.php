@@ -379,16 +379,20 @@
 						{{ @csrf_field() }}
 						<h6 class="heading-small text-muted mb-4">Method Information</h6>
 						<div class="pl-lg-4">
-							<?php $method = Settings::get('email_method') ?>
+							<?php $method = old('email_method', Settings::get('email_method')) ?>
 							<div class="form-group">
 								<div class="radio-section">
 									<div class="custom-control custom-radio custom-control-inline">
-										<input type="radio" id="smtp" name="email_method" value="smtp" class="custom-control-input" <?php echo ( $method && $method == 'smtp' ? 'checked' : '' ) ?> onclick="$('.smtp-section').removeClass('d-none');$('.sendgrid-section').addClass('d-none')">
+										<input type="radio" id="smtp" name="email_method" value="smtp" class="custom-control-input" <?php echo ( $method && $method == 'smtp' ? 'checked' : '' ) ?> onclick="$('.smtp-section').removeClass('d-none');$('.sendgrid-section,.resend-section').addClass('d-none')">
 										<label class="custom-control-label" for="smtp">SMTP</label>
 									</div>
 									<div class="custom-control custom-radio custom-control-inline">
-										<input type="radio" id="sendgrid" name="email_method" value="sendgrid" class="custom-control-input" <?php echo ( $method && $method == 'sendgrid' ? 'checked' : '' ) ?> onclick="$('.smtp-section').addClass('d-none');$('.sendgrid-section').removeClass('d-none')">
+										<input type="radio" id="sendgrid" name="email_method" value="sendgrid" class="custom-control-input" <?php echo ( $method && $method == 'sendgrid' ? 'checked' : '' ) ?> onclick="$('.smtp-section,.resend-section').addClass('d-none');$('.sendgrid-section').removeClass('d-none')">
 										<label class="custom-control-label" for="sendgrid">Send Grid</label>
+									</div>
+									<div class="custom-control custom-radio custom-control-inline">
+										<input type="radio" id="resend" name="email_method" value="resend" class="custom-control-input" <?php echo ( $method == 'resend' ? 'checked' : '' ) ?> onclick="$('.smtp-section,.sendgrid-section').addClass('d-none');$('.resend-section').removeClass('d-none')">
+										<label class="custom-control-label" for="resend">Resend</label>
 									</div>
 								</div>
 							</div>
@@ -400,32 +404,32 @@
 							<div class="smtp-section <?php echo ($method != 'smtp' ? 'd-none' : '') ?>">
 								<div class="form-group">
 									<label class="form-control-label" for="input-first-name">SMTP Host</label>
-									<input type="text" class="form-control" name="smtp_host" required placeholder="smtp.google.com" value="{{ Settings::get('smtp_host') }}">
+									<input type="text" class="form-control" name="smtp_host" placeholder="smtp.google.com" value="{{ Settings::get('smtp_host') }}">
 								</div>
 								<div class="form-group">
-									<?php $enc =  Settings::get('from_email') ?>
+									<?php $enc =  Settings::get('smtp_encryption') ?>
 									<label class="form-control-label" for="input-first-name">SMTP Encryption</label>
-									<select class="form-control" name="smtp_encryption" required placeholder="smtp.google.com" value="">
+									<select class="form-control" name="smtp_encryption">
 										<option value="ssl" <?php echo ($enc == 'ssl' ? 'selected' : '') ?> >SSL (Secure Socket Layer)</option>
 										<option value="tls" <?php echo ($enc == 'tls' ? 'selected' : '') ?> >TLS (Transport Layer Security)</option>
 									</select>
 								</div>
 								<div class="form-group">
 									<label class="form-control-label" for="input-first-name">SMTP Port</label>
-									<input type="text" class="form-control" name="smtp_port" required placeholder="465 or 587" value="{{ Settings::get('smtp_port') }}">
+									<input type="number" class="form-control" name="smtp_port" placeholder="465 or 587" value="{{ Settings::get('smtp_port') }}">
 								</div>
 								<div class="form-group">
 									<label class="form-control-label" for="input-first-name">SMTP Username</label>
-									<input type="text" class="form-control" name="smtp_username" required placeholder="" value="{{ Settings::get('smtp_username') }}">
+									<input type="text" class="form-control" name="smtp_username" placeholder="" value="{{ Settings::get('smtp_username') }}">
 								</div>
 								<div class="form-group">
 									<label class="form-control-label" for="input-first-name">SMTP Email</label>
-									<input type="email" class="form-control" name="smtp_email" required placeholder="" value="{{ Settings::get('smtp_email') }}">
+									<input type="email" class="form-control" name="smtp_email" placeholder="" value="{{ Settings::get('smtp_email') }}">
 								</div>
 								<div class="form-group">
 									<label class="form-control-label" for="input-first-name">SMTP Password</label>
 									<div class="input-group passwordGroup">
-										<input type="search"  autocomplete="off" class="form-control" placeholder="******" aria-label="Recipient's username with two button addons" aria-describedby="button-addon4" name="smtp_password" value="{{ old('smtp_password') }}">
+										<input type="password" autocomplete="new-password" class="form-control" placeholder="Leave blank to keep saved password" name="smtp_password">
 									</div>
 								</div>
 								<p>
@@ -444,11 +448,11 @@
 							<div class="sendgrid-section <?php echo ($method != 'sendgrid' ? 'd-none' : '') ?>">
 								<div class="form-group">
 									<label class="form-control-label" for="input-first-name">Send Grid Email</label>
-									<input type="email" class="form-control" name="sendgrid_email" required placeholder="info@example.com" value="{{ Settings::get('sendgrid_email') }}">
+									<input type="email" class="form-control" name="sendgrid_email" placeholder="info@example.com" value="{{ Settings::get('sendgrid_email') }}">
 								</div>
 								<div class="form-group">
 									<label class="form-control-label" for="input-first-name">Send Grid Key</label>
-									<input type="email" class="form-control" name="sendgrid_api_key" required placeholder="SG...." value="{{ Settings::get('sendgrid_api_key') }}">
+									<input type="text" class="form-control" name="sendgrid_api_key" placeholder="SG...." value="{{ Settings::get('sendgrid_api_key') }}">
 								</div>
 								<p>
 									<small>
@@ -458,6 +462,37 @@
 								</p>
 							</div>
 							<!-- SendGrid Fields -->
+							<div class="resend-section <?php echo ($method != 'resend' ? 'd-none' : '') ?>">
+								<p>Send email using Resend SMTP. Verify your sender domain in Resend before sending.</p>
+								<div class="form-group">
+									<label class="form-control-label">SMTP Host</label>
+									<input type="text" class="form-control" value="smtp.resend.com" readonly>
+								</div>
+								<div class="form-group">
+									<label class="form-control-label">SMTP Port and Encryption</label>
+									<input type="text" class="form-control" value="587 (TLS)" readonly>
+								</div>
+								<div class="form-group">
+									<label class="form-control-label">SMTP Username</label>
+									<input type="text" class="form-control" value="resend" readonly>
+								</div>
+								<div class="form-group">
+									<label class="form-control-label" for="resend-api-key">Resend API Key</label>
+									<input type="password" autocomplete="new-password" class="form-control" id="resend-api-key" name="resend_api_key" placeholder="{{ Settings::get('resend_api_key') ? 'Leave blank to keep saved API key' : 're_...' }}">
+									@if(Settings::get('resend_api_key'))
+										<small class="form-text text-muted">A Resend API key is saved. Leave this blank to keep it.</small>
+									@endif
+									@error('resend_api_key')
+										<small class="text-danger">{{ $message }}</small>
+									@enderror
+								</div>
+								<p>
+									<small>
+										Create an API key in your <a href="https://resend.com/api-keys" target="_blank" rel="noopener noreferrer">Resend dashboard</a>.
+										Use a verified sender address in the From Email Address field above.
+									</small>
+								</p>
+							</div>
 						</div>
 						<hr class="my-4" />
 						<button href="#" class="btn btn-sm py-2 px-3 btn-primary float-right">
