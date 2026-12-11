@@ -129,7 +129,7 @@ class General
 		}
 		else
 		{
-			throw new \Exception("Tempalte could be found.", 500);
+			throw new \Exception("Email template not found: {$template}", 500);
 		}
 	}
 
