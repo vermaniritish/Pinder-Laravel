@@ -255,7 +255,42 @@ class Products extends AdminProducts
 	    	}
 	    }
 
-        switch ($request->get('sort')) {
+        if($request->get('school_id'))
+        {
+            $listing->orderByRaw("
+                CASE
+                    WHEN COALESCE(products.offer_id, 0) > 0
+                        OR EXISTS (
+                            SELECT 1
+                            FROM offers
+                            WHERE offers.product_id = products.id
+                                AND offers.status = 1
+                        )
+                    THEN 0
+                    ELSE 1
+                END ASC
+            ");
+            $listing->orderByRaw("
+                CASE LOWER(product_categories.title)
+                    WHEN 'offers' THEN 0
+                    WHEN 'blazer' THEN 1
+                    WHEN 'hoodies' THEN 2
+                    WHEN 't-shirt' THEN 3
+                    WHEN 'polo shirts' THEN 4
+                    WHEN 'cardigan' THEN 5
+                    WHEN 'sweatshirts' THEN 6
+                    WHEN 'jumpers' THEN 7
+                    WHEN 'jackets' THEN 8
+                    WHEN 'fleece' THEN 9
+                    WHEN 'tie' THEN 10
+                    WHEN 'pe leggings & training trousers' THEN 11
+                    ELSE 12
+                END ASC
+            ");
+            $listing->orderByRaw('products.sort_order asc');
+            $listing->orderBy('products.id', 'desc');
+        }
+        else switch ($request->get('sort')) {
             case 'price_asc':
                 $listing->orderByRaw('products.price asc');
             break;
