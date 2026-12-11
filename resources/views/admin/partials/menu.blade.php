@@ -119,6 +119,7 @@
                 <?php $activeUniforms = strpos(request()->route()->getAction()['as'], 'admin.uniforms') > -1 || strpos(request()->route()->getAction()['as'], 'admin.bulkUniforms') > -1;?>
                 <?php $activeCategories = strpos(request()->route()->getAction()['as'], 'admin.products.categories') > -1;?>
                 <?php $activeSubCategories = strpos(request()->route()->getAction()['as'], 'admin.products.subCategories') > -1;?>
+                <?php $activeTags = strpos(request()->route()->getAction()['as'], 'admin.products.tags') > -1;?>
                 <?php if(Permissions::hasPermission('products', 'listing')): ?>
                 <li class="nav-item">
                     <a class="nav-link<?php echo (!$activeProducts ? ' active' : '') ?>" href="<?php echo route('admin.products') ?>">
@@ -155,6 +156,16 @@
                         <span class="badge badge-dot mr-4">
                             <i class="bg-pink"></i>
                             <span class="status">Sub Categories</span>
+                        </span>
+                    </a>
+                </li>
+                <?php endif; ?>
+                <?php if(Permissions::hasPermission('products', 'listing')): ?>
+                <li class="nav-item">
+                    <a class="nav-link<?php echo ($activeTags ? ' active' : '') ?>" href="<?php echo route('admin.products.tags') ?>">
+                        <span class="badge badge-dot mr-4">
+                            <i class="bg-pink"></i>
+                            <span class="status">Tags</span>
                         </span>
                     </a>
                 </li>

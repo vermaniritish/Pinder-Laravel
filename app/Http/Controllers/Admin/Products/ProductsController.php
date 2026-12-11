@@ -731,29 +731,75 @@ class ProductsController extends AppController
 		]);
 	}
 
-	public function search(Request $request)
-	{
-		$products = ProductSubCategoryRelation::leftJoin('products', 'product_sub_category_relation.product_id', '=', 'products.id')
-			->select(['products.id', 'products.title', 'products.sku_number'])
-			->leftJoin('sub_categories', 'sub_categories.id', '=', 'product_sub_category_relation.sub_category_id')
-			->whereNull('parent_id');
+	// public function search(Request $request)
+	// {
+	// 	$products = ProductSubCategoryRelation::leftJoin('products', 'product_sub_category_relation.product_id', '=', 'products.id')
+	// 		->select(['products.id', 'products.title', 'products.sku_number'])
+	// 		->leftJoin('sub_categories', 'sub_categories.id', '=', 'product_sub_category_relation.sub_category_id')
+	// 		->whereNull('parent_id');
 		
-		if($request->get('category')){
-			$products->where(function($q) use ($request) {
-				return $q->where('sub_categories.category_id', $request->get('category'))
-					->orWhere('product_sub_category_relation.category_id', $request->get('category'));
-			});
-		}
+	// 	if($request->get('category')){
+	// 		$products->where(function($q) use ($request) {
+	// 			return $q->where('sub_categories.category_id', $request->get('category'))
+	// 				->orWhere('product_sub_category_relation.category_id', $request->get('category'));
+	// 		});
+	// 	}
 
-		if($request->get('subcategory'))
-			$products->where('sub_category_id', $request->get('subcategory'));
+	// 	if($request->get('subcategory'))
+	// 		$products->where('sub_category_id', $request->get('subcategory'));
 
-		$products = $products->get();
-		return response()->json([
-			'status' => true,
-			'products' => $products,
-		]);
-	}
+	// 	$products = $products->get();
+	// 	return response()->json([
+	// 		'status' => true,
+	// 		'products' => $products,
+	// 	]);
+	// }
+
+public function search(Request $request)
+{
+    $products = ProductSubCategoryRelation::leftJoin(
+            'products',
+            'product_sub_category_relation.product_id',
+            '=',
+            'products.id'
+        )
+        ->leftJoin(
+            'sub_categories',
+            'sub_categories.id',
+            '=',
+            'product_sub_category_relation.sub_category_id'
+        )
+        ->select([
+            'products.id',
+            'products.title',
+            'products.sku_number'
+        ])
+        ->whereNull('products.parent_id')
+        ->when($request->filled('category'), function ($query) use ($request) {
+            $query->where(function ($q) use ($request) {
+                $q->where('sub_categories.category_id', $request->category)
+                  ->orWhere(
+                      'product_sub_category_relation.category_id',
+                      $request->category
+                  );
+            });
+        })
+        ->when($request->filled('subcategory'), function ($query) use ($request) {
+            $query->where(
+                'product_sub_category_relation.sub_category_id',
+                $request->subcategory
+            );
+        })
+        ->distinct()
+        ->orderBy('products.title')
+        ->get();
+
+    return response()->json([
+        'status' => true,
+        'products' => $products,
+    ]);
+}
+
 
 	public function updateCustomization(Request $request, $id)
 	{

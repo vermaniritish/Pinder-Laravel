@@ -44,6 +44,28 @@ Route::get('/products/{id}/sizes-colors', '\App\Http\Controllers\Admin\Products\
 Route::get('/products/getSize/{gender}', [ProductsController::class, 'getSize'])->name('admin.products.getSize');
 Route::get('/products/getSubCategory/{category}', [ProductsController::class, 'getSubCategory'])->name('admin.products.getSubCategory');
 
+/*** Tags **/
+Route::get('/products/tags', '\App\Http\Controllers\Admin\Products\ProductTagsController@index')
+    ->name('admin.products.tags');
+
+Route::get('/products/tags/add', '\App\Http\Controllers\Admin\Products\ProductTagsController@add')
+    ->name('admin.products.tags.add');
+
+Route::post('/products/tags/add', '\App\Http\Controllers\Admin\Products\ProductTagsController@add')
+    ->name('admin.products.tags.add');
+
+Route::get('/products/tags/{id}/edit', '\App\Http\Controllers\Admin\Products\ProductTagsController@edit')
+    ->name('admin.products.tags.edit');
+
+Route::post('/products/tags/{id}/edit', '\App\Http\Controllers\Admin\Products\ProductTagsController@edit')
+    ->name('admin.products.tags.edit');
+
+Route::post('/products/tags/bulkActions/{action}', '\App\Http\Controllers\Admin\Products\ProductTagsController@bulkActions')
+    ->name('admin.products.tags.bulkActions');
+
+Route::get('/products/tags/{id}/delete', '\App\Http\Controllers\Admin\Products\ProductTagsController@delete')
+    ->name('admin.products.tags.delete');
+
 
 /*** Categories **/
 Route::get('/products/categories', '\App\Http\Controllers\Admin\Products\ProductCategoriesController@index')
