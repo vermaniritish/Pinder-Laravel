@@ -98,6 +98,16 @@
 										<?php endif; ?>
 									</th>
 									<th class="sort" width="28.3%">
+										Customize Page
+										<?php if(isset($_GET['sort']) && $_GET['sort'] == 'product_categories.customize_page_visible' && isset($_GET['direction']) && $_GET['direction'] == 'asc'): ?>
+										<i class="fas fa-sort-down active" data-field="product_categories.customize_page_visible" data-sort="asc"></i>
+										<?php elseif(isset($_GET['sort']) && $_GET['sort'] == 'product_categories.customize_page_visible' && isset($_GET['direction']) && $_GET['direction'] == 'desc'): ?>
+										<i class="fas fa-sort-up active" data-field="product_categories.customize_page_visible" data-sort="desc"></i>
+										<?php else: ?>
+										<i class="fas fa-sort" data-field="product_categories.customize_page_visible"></i>
+										<?php endif; ?>
+									</th>
+									<th class="sort" width="28.3%">
 										Created ON
 										<?php if(isset($_GET['sort']) && $_GET['sort'] == 'product_categories.created' && isset($_GET['direction']) && $_GET['direction'] == 'asc'): ?>
 										<i class="fas fa-sort-down active" data-field="product_categories.created" data-sort="asc"></i>

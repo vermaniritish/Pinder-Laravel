@@ -360,6 +360,7 @@ class PagesController extends BaseController
             ->where('products.is_uniform', 0)
             ->whereNotNull('product_sub_category_relation.sub_category_id')
             ->where('product_categories.status', 1)
+            ->where('product_categories.customize_page_visible', 1)
             ->get();
         return view('frontend.personalization', [
             'categories' => $categories

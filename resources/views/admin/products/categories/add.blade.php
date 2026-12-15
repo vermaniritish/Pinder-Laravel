@@ -46,6 +46,18 @@
 								</div>
 							</div>
 							<div class="row">
+								<div class="col-lg-6">
+									<div class="form-group">
+										<label class="form-control-label">Show on Customize Your Apparel</label>
+										<input type="hidden" name="customize_page_visible" value="0">
+										<label class="custom-toggle">
+											<input type="checkbox" name="customize_page_visible" value="1" {{ old('customize_page_visible', 1) ? 'checked' : '' }}>
+											<span class="custom-toggle-slider rounded-circle" data-label-off="NO" data-label-on="YES"></span>
+										</label>
+									</div>
+								</div>
+							</div>
+							<div class="row">
 								<div class="col-lg-12">
 									<div class="form-group">
 										<label class="form-control-label">Description</label>

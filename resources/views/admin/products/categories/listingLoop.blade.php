@@ -26,6 +26,15 @@
 		</div>
 	</td>
 	<td>
+		<div class="custom-control">
+			<label class="custom-toggle">
+				<?php $switchUrl = route('admin.actions.switchUpdate', ['relation' => 'product_categories', 'field' => 'customize_page_visible', 'id' => $row->id]); ?>
+				<input type="checkbox" name="customize_page_visible" onchange="switch_action('<?php echo $switchUrl ?>', this)" value="1" <?php echo ($row->customize_page_visible ? 'checked' : '') ?>>
+				<span class="custom-toggle-slider rounded-circle" data-label-off="OFF" data-label-on="ON"></span>
+			</label>
+		</div>
+	</td>
+	<td>
 		<?php echo _dt($row->created) ?>
 	</td>
 	<td class="text-right">
