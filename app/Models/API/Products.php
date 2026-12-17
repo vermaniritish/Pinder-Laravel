@@ -259,6 +259,11 @@ class Products extends AdminProducts
         {
             $listing->orderByRaw("
                 CASE
+                    WHEN LOWER(TRIM(products.title)) LIKE 'staff %'
+                        OR LOWER(TRIM(product_categories.title)) LIKE 'staff %'
+                        OR LOWER(TRIM(products.title)) = 'staff'
+                        OR LOWER(TRIM(product_categories.title)) = 'staff'
+                        THEN 2
                     WHEN COALESCE(products.offer_id, 0) > 0
                         OR EXISTS (
                             SELECT 1

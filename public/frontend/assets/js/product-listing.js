@@ -795,6 +795,13 @@ var productListing = new Vue({
             amount = amount*1;
             return "£" + (amount && amount > 0 ? amount.toFixed(2) : '0.00');
         },
+        isStaffUniform: function(product) {
+            if(!product) return false;
+            let title = (product.title || '').trim().toLowerCase();
+            let category = (product.category || '').trim().toLowerCase();
+            return title === 'staff' || title.indexOf('staff ') === 0 ||
+                category === 'staff' || category.indexOf('staff ') === 0;
+        },
         init: async function() {
             await this.fetchListing();
         },
