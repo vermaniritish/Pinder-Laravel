@@ -30,7 +30,7 @@
                 <div class="row">
                     <div class="col-lg-4 col-md-6">
                         <div class="widget-about font-md mb-md-5 mb-lg-0">
-                            <div class="logo logo-width-1 wow fadeIn animated">
+                            <div class="logo logo-width-1 wow fadeIn animated" style="text-align: left;">
                                 <a href="{{url('/')}}"><img src="{{url(Settings::get('logo'))}}" alt="logo"></a>
                             </div>
                             <h5 class="mt-20 mb-10 fw-600 text-grey-4 wow fadeIn animated">Contact</h5>
@@ -60,7 +60,7 @@
                         <ul class="footer-list wow fadeIn animated mb-sm-5 mb-md-0">
                             <li><a href="{{ url('/about-us') }}">About Us</a></li>
                             <li><a href="{{ url('/page/delivery-information') }}">Delivery Information</a></li>
-                            <li><a href="{{ url('/faqs') }}">FAQs</a></li>
+                            <li><a href="{{ url('/page/faqs') }}">FAQs</a></li>
                             <li><a href="{{ url('/page/privacy-policy') }}">Privacy Policy</a></li>
                             <li><a href="{{ url('/page/terms-conditions') }}">Terms &amp; Conditions</a></li>
                             <li><a href="{{ url('/contact-us') }}">Contact Us</a></li>
