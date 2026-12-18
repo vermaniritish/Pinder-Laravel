@@ -156,15 +156,14 @@ class Products extends AdminProducts
     	if($request->get('cId') || $request->get('categories') || $request->get('brands'))
     	{
     	    $listing->where('products.category_page_visible', 1);
-    	    if (!$request->get('school_id')) {
+    	    if (($request->get('cId') || $request->get('categories')) && !$request->get('school_id')) {
+    	        $listing->where('products.is_uniform', 0);
+    	        $listing->whereNull('products.school_id');
     	        $listing->where(function ($query) {
-    	            $query->whereNull('products.parent_id')
-    	                ->orWhere(function ($staffQuery) {
-    	                    $staffQuery->whereRaw("LOWER(TRIM(products.title)) = 'staff'")
-    	                        ->orWhereRaw("LOWER(TRIM(products.title)) LIKE 'staff %'")
-    	                        ->orWhereRaw("LOWER(TRIM(product_categories.title)) = 'staff'")
-    	                        ->orWhereRaw("LOWER(TRIM(product_categories.title)) LIKE 'staff %'");
-    	                });
+    	            $query->whereRaw("LOWER(TRIM(products.title)) NOT LIKE 'staff %'")
+    	                ->whereRaw("LOWER(TRIM(products.title)) != 'staff'")
+    	                ->whereRaw("LOWER(TRIM(product_categories.title)) NOT LIKE 'staff %'")
+    	                ->whereRaw("LOWER(TRIM(product_categories.title)) != 'staff'");
     	        });
     	    }
     	}
@@ -371,15 +370,14 @@ class Products extends AdminProducts
     	if($request->get('cId') || $request->get('categories') || $request->get('brands'))
     	{
     	    $listing->where('products.category_page_visible', 1);
-    	    if (!$request->get('school_id')) {
+    	    if (($request->get('cId') || $request->get('categories')) && !$request->get('school_id')) {
+    	        $listing->where('products.is_uniform', 0);
+    	        $listing->whereNull('products.school_id');
     	        $listing->where(function ($query) {
-    	            $query->whereNull('products.parent_id')
-    	                ->orWhere(function ($staffQuery) {
-    	                    $staffQuery->whereRaw("LOWER(TRIM(products.title)) = 'staff'")
-    	                        ->orWhereRaw("LOWER(TRIM(products.title)) LIKE 'staff %'")
-    	                        ->orWhereRaw("LOWER(TRIM(product_categories.title)) = 'staff'")
-    	                        ->orWhereRaw("LOWER(TRIM(product_categories.title)) LIKE 'staff %'");
-    	                });
+    	            $query->whereRaw("LOWER(TRIM(products.title)) NOT LIKE 'staff %'")
+    	                ->whereRaw("LOWER(TRIM(products.title)) != 'staff'")
+    	                ->whereRaw("LOWER(TRIM(product_categories.title)) NOT LIKE 'staff %'")
+    	                ->whereRaw("LOWER(TRIM(product_categories.title)) != 'staff'");
     	        });
     	    }
     	}

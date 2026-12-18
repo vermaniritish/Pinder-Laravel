@@ -824,10 +824,12 @@ var productListing = new Vue({
             response = await response.json();
             if(response && response.status)
             {
-                if(this.page == 1 && response.products.length < 1){
-                    this.empty = true; 
+                this.listing = this.schoolId
+                    ? response.products
+                    : response.products.filter(product => !this.isStaffUniform(product));
+                if(this.page == 1 && this.listing.length < 1){
+                    this.empty = true;
                 }
-                this.listing = response.products;
                 this.maxPages = response.maxPage;
                 this.pagination = Array.from({ length: response.maxPage }, (_, index) => index + 1);
                 this.paginationMessage = response.paginationMessage;
