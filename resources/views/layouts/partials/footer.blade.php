@@ -1,4 +1,9 @@
 <?php use App\Models\Admin\Settings; ?>
+<style>
+    .text-muted {
+    color: #122246 !important;
+    }
+    </style>
 <footer class="main">
         <section class="newsletter p-30 text-white wow fadeIn animated">
             <div class="container">
@@ -25,7 +30,7 @@
                 </div>
             </div>
         </section>
-        <section class="section-padding footer-mid">
+        <section class="section-padding footer-mid" style="background:#F4F6FA">
             <div class="container pt-15 pb-20">
                 <div class="row">
                     <div class="col-lg-4 col-md-6">
