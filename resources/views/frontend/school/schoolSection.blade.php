@@ -2,8 +2,8 @@
 	<div class="container">
 		<div class="row">
 			<div class="col-md-5">
-				<h3 style="color:#2A694F"><b>CHOOSE YOUR SCHOOL NAME ALPHABET</b></h3>										
-				<p>Chose the alphabet of your school name</p>
+				<h4 style="color:#224083"><b>CHOOSE YOUR SCHOOL NAME ALPHABET</b></h4>										
+				<p>Chose the alphabet of your school name</p><br/>
 				
 				<h4>
 					<a href="{{route('school.index', ['slug' => 'A'])}}" class="alphabetlinks">A</a>
@@ -37,8 +37,8 @@
 			</div>
 			<div class="col-md-2"><h2>OR</h2></div>
 			<div class="col-md-5">
-				<h3 style="color:#2A694F"><b>FIND YOUR SCHOOL</b></h3>										
-				<p>Search your school name by typing below in the box</p>
+				<h4 style="color:#224083"><b>FIND YOUR SCHOOL</b></h4>										
+				<p>Search your school name by typing below in the box</p><br/>
 				<div>
 					<input type="text" class="form-control" placeholder="Search..." id="school-search" />
 				</div>
