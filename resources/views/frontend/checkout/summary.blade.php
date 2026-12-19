@@ -108,7 +108,7 @@ $gstTax = Settings::get('gst'); ?>
                         <div class="shipping_option">
                             <div class="custome-radio" v-if="!shipToSchoolOnly && parcelforceEnable">
                                 <input class="form-check-input" required="" type="radio" name="shipping_option" value="parcelforce" id="exampleRadios1a" @change="handleShipping">
-                                <label class="form-check-label" for="exampleRadios1a" data-bs-toggle="collapse" data-target="#parcellavbel"  aria-controls="parcellavbel">{{_currency($settings['shipping_cost_parcelforce'])}} - Ship to Address by Parcel Force</label>
+                                <label class="form-check-label" for="exampleRadios1a" data-bs-toggle="collapse" data-target="#parcellavbel"  aria-controls="parcellavbel">{{ _currency($settings['shipping_cost_parcelforce']) }} - Ship to Address by Parcel Force</label>
                                 <div class="form-group collapse in" id="parcellavbel">
                                     <p class="text-muted mt-5"></p>
                                 </div>
@@ -121,7 +121,7 @@ $gstTax = Settings::get('gst'); ?>
                                 $base = $shipping / (1 + ($gstTax / 100));
                                 $shiptax  = $shipping - $base;
                                 ?>
-                                <label class="form-check-label" for="dpd" data-bs-toggle="collapse" data-target="#dpdlabel"  aria-controls="dpdlabel">{{_currency($shipping)}} - Ship to Address by DPD including VAT {{ _currency($shiptax) }}</label>
+                                <label class="form-check-label" for="dpd" data-bs-toggle="collapse" data-target="#dpdlabel"  aria-controls="dpdlabel">{{ _currency($shipping) }} - Ship to Address by DPD including VAT {{ _currency($shiptax) }}</label>
                                 <div class="form-group collapse in" id="dpdlabel">
                                     <p class="text-muted mt-5"></p>
                                 </div>
@@ -164,7 +164,12 @@ $gstTax = Settings::get('gst'); ?>
                 </tr>
                 <tr>
                     <th>Total</th>
-                    <td colspan="2" class="product-subtotal"><span class="font-xl text-brand fw-900">£@{{formatMoney(calculate().total)}}</span></td>
+                    <td colspan="2" class="product-subtotal">
+                        <div class="d-flex align-items-center justify-content-between gap-3">
+                            <span class="font-xl text-brand fw-900">£@{{formatMoney(calculate().total)}}</span>
+                            <span v-if="freeDelivery(calculate().subtotal)" class="text-danger text-end" style="font-size: 13px;">Offer applied: FREE delivery on orders over £50!</span>
+                        </div>
+                    </td>
                 </tr>
                 <tr v-if="walletAmount > 0">
                     <td>Wallet (Balance: <span class="text-brand">-£@{{ (walletAmount)}}</span>)</td>

@@ -5,7 +5,7 @@ $logo = Settings::get('logo');
 $companyName = Settings::get('company_name');
 $googleKey = Settings::get('google_api_key');
 $gstTax = Settings::get('gst');
-$version = '3.28';
+$version = '3.30';
 ?>
 <!DOCTYPE html>
 <html class="no-js" lang="en">
@@ -50,7 +50,7 @@ $version = '3.28';
         var oneTimeLogoCost = "<?php echo Settings::get('one_time_setup_cost') ?>";
         var oneTimeLogoTxtCost = "<?php echo Settings::get('one_time_setup_cost_text') ?>";
         var freeLogoDiscount = <?php $d = Settings::get('free_logo_discount'); echo $d ? $d : 'null' ?>;
-        var freeDelivery = null;
+        var freeDelivery = <?php $d = Settings::get('free_delivery'); echo $d ? $d : json_encode(['min_cart_price' => 50]) ?>;
         var csrf_token = function() {
             return "<?php echo csrf_token(); ?>";
         }

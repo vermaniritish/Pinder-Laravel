@@ -976,7 +976,10 @@ var minicart = new Vue({
             this.mobileMenu = !this.mobileMenu;
         },
         initSearch(sel)  {
-            $(sel).autocomplete({
+            let $input = $(sel);
+            if (!$input.length || typeof $input.autocomplete !== 'function') return;
+
+            $input.autocomplete({
                 source: function (request, response) {
                     $.ajax({
                         url: site_url + `/api/products/listing?limit=50`,
@@ -1031,7 +1034,12 @@ var minicart = new Vue({
                 select: function (event, ui) {
                     window.location.href = '/' + ui.item.slug;
                 }
-            }).data("ui-autocomplete")._renderItem = function (ul, item) {
+            });
+
+            let autocomplete = $input.data("ui-autocomplete") || $input.data("autocomplete");
+            if (!autocomplete) return;
+
+            autocomplete._renderItem = function (ul, item) {
                 return $("<li>")
                     .append(`
                         <div class="ui-menu-item-wrapper d-flex gap-2 align-items-center">
@@ -1278,7 +1286,6 @@ var minicart = new Vue({
                 if(item.offer && item.offer)
                 {
                     return this.offerPrice(item).price;
-                    // return item.quantity*item.price;
                 }
                 else
                 {
@@ -1286,7 +1293,7 @@ var minicart = new Vue({
                 }
             });
             subtotal = subtotal.reduce((partialSum, a) => partialSum + a, 0);
-            let discount = freeDelivery ? freeDelivery : null;
+            let discount = freeDelivery ? freeDelivery : { min_cart_price: 50 };
             if(discount && subtotal >= (discount.min_cart_price*1)){
                 return true;
             }
@@ -1672,7 +1679,6 @@ var minicart = new Vue({
                 if(item.offer && item.offer)
                 {
                     return this.offerPrice(item).price;
-                    // return item.quantity*item.price;
                 }
                 else
                 {
@@ -1680,7 +1686,7 @@ var minicart = new Vue({
                 }
             });
             subtotal = subtotal.reduce((partialSum, a) => partialSum + a, 0);
-            let discount = freeDelivery ? freeDelivery : null;
+            let discount = freeDelivery ? freeDelivery : { min_cart_price: 50 };
             if(discount && subtotal >= (discount.min_cart_price*1)){
                 return true;
             }
@@ -1832,7 +1838,10 @@ checkoutPage = new Vue({
             return gstTax();
         },
         initAddressSearch(sel)  {
-            $(sel).autocomplete({
+            let $input = $(sel);
+            if (!$input.length || typeof $input.autocomplete !== 'function') return;
+
+            $input.autocomplete({
                 source: function (request, response) {
                     $.ajax({
                         url: site_url + `/search-addresses`,
@@ -1873,7 +1882,12 @@ checkoutPage = new Vue({
                     checkoutPage.checkout.city = item.city;
                     checkoutPage.checkout.postalcode = item.postcode;
                 }
-            }).data("ui-autocomplete")._renderItem = function (ul, item) {
+            });
+
+            let autocomplete = $input.data("ui-autocomplete") || $input.data("autocomplete");
+            if (!autocomplete) return;
+
+            autocomplete._renderItem = function (ul, item) {
                 return $("<li>")
                     .append(`
                         <div class="ui-menu-item-wrapper d-flex flex-column gap-0 align-items-start">
@@ -1897,7 +1911,7 @@ checkoutPage = new Vue({
             cart = cart ? JSON.parse(cart) : [];
             if(cart && cart.length < 1)
             {
-                window.location.href = site_url + '/';
+                window.location.href = site_url + '/cart';
             }
             this.cart = this.handleLogoPrices(cart);
             this.shippingOptions = this.shipToSchoolOnly ? { value: 'Ship to School', price: 0 } : null;
@@ -1998,10 +2012,11 @@ checkoutPage = new Vue({
         },
         handleShipping(e) {
             let option = e.target.value;
+            let freeDeliveryApplied = this.freeDelivery(this.calculate().subtotal);
             if(option == 'parcelforce')
-                this.shippingOptions = { value: "Parcel Force", price: this.parcelforceCost };
+                this.shippingOptions = { value: "Parcel Force", price: freeDeliveryApplied ? 0 : this.parcelforceCost };
             else if(option == 'dpd')
-                this.shippingOptions = { value: "DPD", price: this.dpdCost };
+                this.shippingOptions = { value: "DPD", price: freeDeliveryApplied ? 0 : this.dpdCost };
             else
                 this.shippingOptions = { value: option, price: 0 };
         },
@@ -2059,7 +2074,7 @@ checkoutPage = new Vue({
             t.subtotal = t.product_cost + (t.logo_cost - t.logo_discount) + (t.product_cost > 0 ? t.oneTimeCost : 0 );
             t.discount = this.detectDiscount(t.subtotal);
             t.tax = this.calculateTax(t);
-            t.shipping_cost = ( this.shippingOptions && this.shippingOptions.price * 1 > 0 ? this.shippingOptions.price * 1 : 0 );
+            t.shipping_cost = this.freeDelivery(t.subtotal) ? 0 : ( this.shippingOptions && this.shippingOptions.price * 1 > 0 ? this.shippingOptions.price * 1 : 0 );
             t.total = t.subtotal - t.discount + t.tax + t.shipping_cost;
             t.wallet_applied = t.total > this.walletAmount ? this.walletAmount : t.total;
             return t;
@@ -2145,12 +2160,15 @@ checkoutPage = new Vue({
                 appliedDiscount
             };
         },
-        freeDelivery(){
+        freeDelivery(subtotalOverride = null){
+            if(subtotalOverride !== null) {
+                let threshold = freeDelivery ? (freeDelivery.min_cart_price*1) : 50;
+                return (subtotalOverride*1) >= threshold;
+            }
             let subtotal = this.cart.map((item) => {
                 if(item.offer && item.offer)
                 {
                     return this.offerPrice(item).price;
-                    // return item.quantity*item.price;
                 }
                 else
                 {
@@ -2158,7 +2176,7 @@ checkoutPage = new Vue({
                 }
             });
             subtotal = subtotal.reduce((partialSum, a) => partialSum + a, 0);
-            let discount = freeDelivery ? freeDelivery : null;
+            let discount = freeDelivery ? freeDelivery : { min_cart_price: 50 };
             if(discount && subtotal >= (discount.min_cart_price*1)){
                 return true;
             }
@@ -2244,6 +2262,11 @@ checkoutPage = new Vue({
                 localStorage.setItem('addressInfo', JSON.stringify(this.checkout));
             }
             if(this.saving) return false;
+            if(!this.cart || this.cart.length < 1) {
+                set_notification('error', 'Your cart is empty.');
+                window.location.href = site_url + '/cart';
+                return false;
+            }
             let haveErrors = false;
 
             
@@ -2269,7 +2292,7 @@ checkoutPage = new Vue({
             {
                 this.errors = {};
                 let walletApplied = this.calculate().wallet_applied;
-                let data = {...checkout, ...{coupon: this.appliedCoupon, shipping_gateway: ( this.shippingOptions && this.shippingOptions.value ? this.shippingOptions.value : null ), shipping: ( this.shippingOptions && this.shippingOptions.price ? this.shippingOptions.price : 0 ), cart: this.cart, token: $('#checkout-page').attr('data-token')}, walletApplied: walletApplied };
+                let data = {...checkout, ...{coupon: this.appliedCoupon, shipping_gateway: ( this.shippingOptions && this.shippingOptions.value ? this.shippingOptions.value : null ), shipping: ( this.freeDelivery(this.calculate().subtotal) ? 0 : ( this.shippingOptions && this.shippingOptions.price ? this.shippingOptions.price : 0 ) ), cart: this.cart, token: $('#checkout-page').attr('data-token')}, walletApplied: walletApplied };
                 this.saving = true;
                 data.lastId = localStorage.getItem('orderId') ? localStorage.getItem('orderId') : null;
                 let response = await fetch(site_url + '/api/orders/booking', {

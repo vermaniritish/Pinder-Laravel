@@ -39,6 +39,90 @@
             width: 100%;
         }
     }
+	
+	
+	/* make the slider exactly as tall as its image (removes the empty space under it) */
+  .home-slider{padding-bottom:0 !important}
+  .pfs-wrap .single-hero-slider > .container{padding:0 !important;max-width:none !important}
+  .pfs-wrap .slider-1-height-3{height:auto !important}
+  .pfs-wrap .slider-img{position:static !important}
+  .pfs-wrap .slider-img img{width:100%;display:block}
+
+  /* the box: its middle sits on the bottom edge of the slider */
+  .pfs-wrap{margin-bottom:40px}          /* ← space under the box: lower = less white space */
+  .pfs-box{position:absolute;z-index:5;top:92%;left:50%;transform:translate(-50%,-50%);
+    width:78%;max-width:620px;box-sizing:border-box;background:#122246;text-align:center;
+    padding:26px 40px 30px;box-shadow:0 10px 30px rgba(18,34,70,.25)}
+  .pfs-box__title{margin:0 0 16px;color:#fff;font-family:Spartan,Lato,sans-serif;font-weight:500;
+    font-size:26px;line-height:1.2;letter-spacing:3px;text-transform:uppercase}
+  .pfs-box__bar{display:flex;align-items:center;justify-content:space-between;height:48px;
+    padding:0 18px;background:#fff;text-decoration:none;font-family:Lato,sans-serif;
+    font-size:16px;color:#8a8f99;transition:box-shadow .2s}
+  .pfs-box__bar i{color:#122246;font-size:17px}
+  .pfs-box__bar:hover,.pfs-box__bar:focus{color:#8a8f99;box-shadow:0 0 0 3px #c8a24a}
+
+  /* tablets & phones: box sits just under the slider */
+  @media (max-width:991px){
+    .pfs-wrap{margin-bottom:0}
+    .pfs-box{position:relative;top:auto;left:auto;transform:none;margin:-25px auto 25px;width:92%}
+  }
+  @media (max-width:575px){
+    .pfs-box{padding:20px 16px 22px}
+    .pfs-box__title{font-size:19px;letter-spacing:2px;margin-bottom:12px}
+    .pfs-box__bar{height:44px;font-size:15px}
+  }
+  
+  /* ===== Category cards with photos ===== */
+.cat-cards .row{row-gap:20px}
+
+.cat-cards .banner-features{
+  padding:0 !important;
+  height:100%;
+  background:#fff;
+  border:1.5px solid #b7c7ec;
+  border-radius:14px;
+  overflow:hidden;
+  box-shadow:0 6px 18px rgba(18,34,70,.08);
+  transition:transform .25s, box-shadow .25s;
+}
+.cat-cards .banner-features:hover{
+  transform:translateY(-5px);
+  box-shadow:0 14px 28px rgba(18,34,70,.16);
+}
+.cat-cards .banner-features a{display:block;text-decoration:none}
+
+/* photo fills the top of the card */
+.cat-cards .banner-features img{
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:7/8;
+  object-fit:cover;
+  margin:0 !important;
+  border-radius:0;
+}
+
+/* light-blue label underneath */
+.cat-cards .banner-features h4{
+  display:flex !important;
+  align-items:center;
+  justify-content:center;
+  width:auto !important;
+  min-height:46px;
+  margin:8px !important;
+  padding:8px 6px !important;
+  background:#d3defa !important;
+  border-radius:10px !important;
+  color:#122246 !important;
+  font-family:Spartan, Lato, sans-serif;
+  font-weight:700;
+  font-size:15px !important;
+  line-height:1.2;
+  text-align:center;
+}
+@media (max-width:1199px){
+  .cat-cards .banner-features h4{font-size:14px !important}
+}
 </style>
 @endpush
 @section('content')
@@ -47,42 +131,50 @@
     <div class="container">
         <div class="row">
             <div class="col-lg-9">
-                <div class="position-relative">
-                    <div class="hero-slider-1 style-3 dot-style-1 dot-style-1-position-1">
-                        @foreach($sliders as $s)
-                        <div class="single-hero-slider single-animation-wrap">
-                            <div class="container">
-                                <div class="slider-1-height-3 slider-animated-1">
-                                    <div class="hero-slider-content-2">
-                                        @if($s->label)
-                                        <h4 class="animated">{{$s->label}}</h4>
-                                        @endif
-                                        @if($s->heading)
-                                        <h2 class="animated fw-900"><?php echo nl2br($s->heading) ?></h2>
-                                        @endif
-                                        @if($s->sub_heading)
-                                        <h1 class="animated fw-900 text-brand">{{$s->sub_heading}}</h1>
-                                        @endif
-                                        @if($s->small_text)
-                                        <p class="animated">{{$s->small_text}}</p>
-                                        @endif
-                                        @if($s->button_status)
-                                        <a class="animated btn btn-brush btn-brush-3" href="{{ $s->button_url }}">{{ $s->button_title }}</a>
-                                        @endif
-                                    </div>
-                                    <div class="slider-img">
-                                        @if($s->image)
-                                        <a href="{{ $s->button_url }}"><img src="{{ url($s->image) }}" alt=""></a>
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        @endforeach
-                    </div>
-                    <div class="slider-arrow hero-slider-1-arrow style-3"></div>
-                </div>
-            </div>
+				<div class="position-relative pfs-wrap">
+					<div class="hero-slider-1 style-3 dot-style-1 dot-style-1-position-1">
+						@foreach($sliders as $s)
+						<div class="single-hero-slider single-animation-wrap">
+							<div class="container">
+								<div class="slider-1-height-3 slider-animated-1">
+									<div class="hero-slider-content-2">
+										@if($s->label)
+										<h4 class="animated">{{$s->label}}</h4>
+										@endif
+										@if($s->heading)
+										<h2 class="animated fw-900"><?php echo nl2br($s->heading) ?></h2>
+										@endif
+										@if($s->sub_heading)
+										<h1 class="animated fw-900 text-brand">{{$s->sub_heading}}</h1>
+										@endif
+										@if($s->small_text)
+										<p class="animated">{{$s->small_text}}</p>
+										@endif
+										@if($s->button_status)
+										<a class="animated btn btn-brush btn-brush-3" href="{{ $s->button_url }}">{{ $s->button_title }}</a>
+										@endif
+									</div>
+									<div class="slider-img">
+										@if($s->image)
+										<a href="{{ $s->button_url }}"><img src="{{ url($s->image) }}" alt=""></a>
+										@endif
+									</div>
+								</div>
+							</div>
+						</div>
+						@endforeach
+					</div>
+					<div class="slider-arrow hero-slider-1-arrow style-3"></div>
+
+					{{-- Find Your School box --}}
+					<div class="pfs-box">
+						<h2 class="pfs-box__title">Find Your School</h2>
+						<div>
+							<input type="text" class="form-control" placeholder="Search..." id="school-search" />
+						</div>
+					</div>
+				</div>
+			</div>
             <div class="col-lg-3 d-md-none d-lg-block">
                 @if($rightTopSlide)
                 <div class="banner-img banner-1 wow fadeIn  animated home-3 w-100">
@@ -109,7 +201,7 @@
     </div>
 </section>
         <section class="featured section-padding">
-            <div class="container">
+            <div class="container cat-cards">
                 <div class="row">
                     @for($k = 1; $k <= 6; $k++)
                      <div class="col-lg-2 col-md-4 mb-md-3 mb-lg-0">

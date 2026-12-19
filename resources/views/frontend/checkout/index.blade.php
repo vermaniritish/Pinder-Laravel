@@ -177,8 +177,21 @@ var shops = '{{ $shops }}';
 let walletAmount = '{{ $user && $user->wallet ? $user->wallet : 0 }}';
 const initPaypal = function()
 {
-    if (typeof paypal !== 'undefined' && paypal.Buttons) {
-        paypal.Buttons({
+    if (typeof paypal === 'undefined' || !paypal.Buttons) {
+        console.error("PayPal SDK failed to load.");
+        return;
+    }
+
+    const container = document.getElementById('paypal-button-container');
+    if (!container) {
+        setTimeout(initPaypal, 250);
+        return;
+    }
+
+    if (container.dataset.paypalRendered === '1') return;
+    container.dataset.paypalRendered = '1';
+
+    paypal.Buttons({
             createOrder: async function(data, actions) {
                 let response = await checkoutPage.submit();
                 if(response && response.status && response.orderId) {
@@ -225,10 +238,7 @@ const initPaypal = function()
                     }
                 });
             }
-        }).render('#paypal-button-container');
-    } else {
-        console.error("PayPal SDK failed to load.");
-    }
+        }).render(container);
 }
 </script>
 

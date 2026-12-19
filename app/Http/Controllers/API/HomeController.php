@@ -361,15 +361,6 @@ class HomeController extends AppController
 						$oneTimeCost = $logoDetailing['haveLogo'] ? Settings::get('one_time_setup_cost') + Settings::get('one_time_setup_cost_text') : 0;
 						// $oneTimeCost = Settings::get('one_time_setup_cost');
 						
-						/* Delivery Case */
-						// ----------------- Important
-						// $freeDelivery = Settings::get('free_delivery');
-						// $freeDelivery = $freeDelivery ? json_decode($freeDelivery, true) : null;
-						// $order->free_delivery = $freeDelivery && $subtotal >= $freeDelivery['min_cart_price'] ? 1 : 0;
-						// ----------------- Important
-						$order->free_delivery = 0;
-						$order->delivery_cost = isset($data['shipping']) && $data['shipping'] ? $data['shipping'] : 0;
-						/* Delivery Case */
 						$order->subtotal = $subtotal;	
 						$order->logo_cost = $logoDetailing['cost'];
 						$order->logo_discount = $logoDetailing['logoDiscount'];
@@ -379,6 +370,17 @@ class HomeController extends AppController
 						// $subtotal += $logoDetailing['cost']-$logoDetailing['logoDiscount'];
 						$subtotal += $logoDetailing['cost'];
 						$subtotal += $oneTimeCost;
+
+						/* Delivery Case */
+						$freeDelivery = Settings::get('free_delivery');
+						$freeDelivery = $freeDelivery ? json_decode($freeDelivery, true) : ['min_cart_price' => 50];
+						$freeDeliveryThreshold = isset($freeDelivery['min_cart_price']) && $freeDelivery['min_cart_price']
+							? (float) $freeDelivery['min_cart_price']
+							: 50;
+						$deliverySubtotal = $subtotal - ($logoDetailing['logoDiscount'] ?? 0);
+						$order->free_delivery = $deliverySubtotal >= $freeDeliveryThreshold ? 1 : 0;
+						$order->delivery_cost = $order->free_delivery ? 0 : (isset($data['shipping']) && $data['shipping'] ? $data['shipping'] : 0);
+
 						if(isset($data['coupon']) && $data['coupon'] && $data['coupon']['is_percentage'] > 0 && $data['coupon']['amount'] > 0) {
 							$discount = ($subtotal * $data['coupon']['amount'])/100;
 						}
