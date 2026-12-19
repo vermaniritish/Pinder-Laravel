@@ -7098,7 +7098,7 @@ span.fi-rs-apps {
   visibility: hidden;
   margin-top: 20px;
   border-radius: 0 0 4px 4px;
-  z-index: 999;
+  z-index: 999999;
   border: 1px solid #eef0ee;
 }
 
