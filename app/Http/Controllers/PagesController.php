@@ -136,9 +136,22 @@ class PagesController extends BaseController
         ->leftJoin('shops', 'shops.id', '=', 'orders.shop_id')
         ->join('order_products', 'order_products.order_id', '=', 'orders.id')
         ->orderBy('id', 'desc')->groupBy('orders.id')->limit(3000)->get();
+
+        // Per-product status for each order
+        $orderItems = $orders->isNotEmpty()
+            ? DB::table('order_products')
+                ->select(['order_id', 'product_title', 'size_title', 'color', 'quantity', 'status'])
+                ->whereIn('order_id', $orders->pluck('id'))
+                ->whereNull('deleted_at')
+                ->orderBy('id')
+                ->get()
+                ->groupBy('order_id')
+            : collect();
+
         return view('frontend.account.index', [
             'user' => $user,
             'orders' => $orders,
+            'orderItems' => $orderItems,
             'screen' => 'orders'
         ]);
     }
