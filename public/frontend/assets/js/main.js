@@ -650,7 +650,26 @@
 
 function openPDF(event, pdfUrl) {
     event.preventDefault(); // Prevent normal link behavior
-    window.open(pdfUrl, "pdfPopup", "width=800,height=600,resizable=yes,scrollbars=yes");
+
+    // Open a blank popup and embed the PDF, so the window shows a clean title
+    // instead of the raw /uploads/products/<timestamp>-file.pdf URL.
+    const popup = window.open("", "pdfPopup", "width=800,height=600,resizable=yes,scrollbars=yes");
+    if (!popup) {
+        window.open(pdfUrl, "_blank"); // Popup blocked: fall back to a new tab
+        return;
+    }
+
+    popup.document.open();
+    popup.document.write(`
+        <html>
+            <head><title>Size Guide</title></head>
+            <body style="margin:0; overflow:hidden;">
+                <iframe src="${pdfUrl}#toolbar=1&view=FitH" style="border:0; width:100%; height:100vh;"></iframe>
+            </body>
+        </html>
+    `);
+    popup.document.close();
+    popup.focus();
 }
 function openYouTubeEmbed(event, url) {
     event.preventDefault(); // Stop default navigation
