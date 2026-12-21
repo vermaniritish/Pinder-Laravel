@@ -502,12 +502,15 @@ class ProductsController extends AppController
 							'category_page_visible' => $data['category_page_visible']
 						];
 
-						if (isset($data['size_file'])) {
-							$updateData['size_file'] = $data['size_file'];
+						// Form only posts size_file when a new file is uploaded; fall back to the parent's existing file
+						$sizeFile = !empty($data['size_file']) ? $data['size_file'] : $product->size_file;
+						if ($sizeFile) {
+							$updateData['size_file'] = $sizeFile;
 						}
 
-						if (isset($data['size_guide_video'])) {
-							$updateData['size_guide_video'] = $data['size_guide_video'];
+						$sizeGuideVideo = !empty($data['size_guide_video']) ? $data['size_guide_video'] : $product->size_guide_video;
+						if ($sizeGuideVideo) {
+							$updateData['size_guide_video'] = $sizeGuideVideo;
 						}
 
 						DB::table('products')
