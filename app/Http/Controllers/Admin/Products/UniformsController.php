@@ -364,6 +364,7 @@ class UniformsController extends AppController
 					'gender' => ['nullable'],
 					'sku_number' => ['required'],
 					'ship_to_school' => ['required', 'boolean'],
+					'disable_date' => ['nullable', 'date'],
 	                'sizeData' => ['required', 'array'],
 	                'offer_id' => [
 	                	'nullable',

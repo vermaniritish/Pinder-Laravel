@@ -43,6 +43,7 @@ let order = new Vue({
         shop_visible: 0,
         website_visible: 0,
         ship_to_school: 0,
+        disable_date: typeof oldDisableDate !== 'undefined' ? oldDisableDate : ``,
         size_guide_video: ``,
         selectedProductData: [],
         loadingTable: false,
@@ -185,6 +186,11 @@ let order = new Vue({
                 this.website_visible = data.website_visible;
                 this.shop_visible = data.shop_visible;
                 this.ship_to_school = data.ship_to_school;
+                // Only an existing uniform has its own disable date; on create the fetched record is the parent product.
+                if(pageId)
+                {
+                    this.disable_date = data.disable_date ? String(data.disable_date).substring(0, 10) : ``;
+                }
                 this.size_guide_video = data.size_guide_video;
                 await this.updateOffers(data.parent_id || this.selectedProduct);
                 this.selectedOffer = data.offer_id ? String(data.offer_id) : '';

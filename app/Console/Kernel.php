@@ -27,6 +27,10 @@ class Kernel extends ConsoleKernel
         $schedule->command('message:cron')
             ->timezone('Europe/London')
             ->everyFifteenMinutes();
+
+        $schedule->job(new \App\Jobs\DisableExpiredUniforms)
+            ->timezone(\App\Jobs\DisableExpiredUniforms::TIMEZONE)
+            ->dailyAt('00:00');
     }
 
     /**

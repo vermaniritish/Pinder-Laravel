@@ -478,6 +478,14 @@
 												<small class="text-danger">{{ $message }}</small>
 											@enderror
 										</div>
+										<div class="form-group">
+											<label class="form-control-label" for="input-disable-date">Disable Date</label>
+											<input type="date" id="input-disable-date" v-model="disable_date" class="form-control" name="disable_date">
+											<small class="text-muted">The uniform will be unpublished automatically at 12 AM on this date. Leave empty to keep it active.</small>
+											@error('disable_date')
+												<small class="text-danger">{{ $message }}</small>
+											@enderror
+										</div>
 									</div>
 									
 									<div class="col-lg-6">
@@ -696,6 +704,7 @@
 var pageId = '{{ $product && $product->id ? $product->id : '' }}';
 var bulkUniformSchools = <?php echo json_encode($schools, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
 var oldSchoolTypes = <?php echo json_encode(old('school_types', [])) ?>;
+var oldDisableDate = <?php echo json_encode((string) old('disable_date', '')) ?>;
 var oldSchoolValues = <?php
 	$oldSchoolValues = old('schools', []);
 	if(empty($bulkUniforms))
