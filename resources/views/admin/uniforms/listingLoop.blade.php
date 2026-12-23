@@ -18,7 +18,7 @@
 		</span>
 	</td>
 	<td>
-		<?php echo $row->parent_sku_number ?>
+		<?php echo $row->sku_number ?>
 	</td>
 	<td>
 		<?php echo $row->bulk_uniform ? 'Bulk Uniform' : 'Uniform' ?>

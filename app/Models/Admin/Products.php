@@ -308,7 +308,7 @@ class Products extends AppModel
 	    {
             if(isset($data['title']) && $data['title'])
             {
-                $product->slug = Str::slug($product->title) . '-' . General::encode($product->id);
+                $product->slug = self::uniqueSlug($product);
                 $product->save();
             }
 
@@ -318,6 +318,21 @@ class Products extends AppModel
 	    {
 	    	return null;
 	    }
+    }
+
+    /**
+    * Build the product slug; append the id when another product already uses it,
+    * since the frontend detail page looks products up by slug alone.
+    */
+    private static function uniqueSlug($product)
+    {
+        $slug = Str::slug($product->title) . '-' . General::encode($product->id);
+
+        $taken = Products::where('slug', $slug)
+            ->where('id', '<>', $product->id)
+            ->exists();
+
+        return $taken ? $slug . '-' . $product->id : $slug;
     }
 
 
@@ -339,7 +354,7 @@ class Products extends AppModel
 	    {
             if(isset($data['title']) && $data['title'])
             {
-                $product->slug = Str::slug($product->title) . '-' . General::encode($product->id);
+                $product->slug = self::uniqueSlug($product);
                 $product->save();
             }
 
