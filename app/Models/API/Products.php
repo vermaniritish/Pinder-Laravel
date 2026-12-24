@@ -20,6 +20,38 @@ class Products extends AdminProducts
     protected $primaryKey = 'id';
     public $timestamps = false;
 
+    /**
+    * Active products marked "Common Product", shown as "Other Products"
+    * on school pages and product detail pages.
+    * @param $excludeId product to leave out (e.g. the one being viewed)
+    */
+    public static function getCommonProducts($excludeId = null)
+    {
+        $products = Products::select([
+                'products.id',
+                'products.title',
+                'products.slug',
+                'products.price',
+                'products.max_price',
+                'products.sku_number',
+                'products.image',
+                DB::raw('(Select offers.id from offers where offers.product_id = products.id and offers.status = 1 LIMIT 1) as offer'),
+            ])
+            ->where('products.common_product', 1)
+            ->where('products.is_uniform', 0)
+            ->whereNull('products.parent_id')
+            ->where('products.status', 1)
+            ->where('products.website_visible', 1)
+            ->when($excludeId, function ($query) use ($excludeId) {
+                $query->where('products.id', '!=', $excludeId);
+            })
+            ->orderBy('products.title', 'asc')
+            ->get();
+        $products->load('colors:id,title,color_code');
+
+        return $products;
+    }
+
     private static function applyProductTagFilter($listing, Request $request)
     {
         $tagId = filter_var($request->get('tag_id'), FILTER_VALIDATE_INT, [

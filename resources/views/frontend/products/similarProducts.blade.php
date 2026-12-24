@@ -1,5 +1,8 @@
 <?php use App\Models\Admin\HomePage; ?>
 @include('frontend.products.productCarousel', ['products' => $products, 'title' => $title, 'carouselId' => 'related-products-carousel'])
+@if(isset($otherProducts))
+@include('frontend.products.productCarousel', ['products' => $otherProducts, 'title' => 'Other Products', 'carouselId' => 'other-products-carousel'])
+@endif
 <div class="banner-img banner-big wow fadeIn f-none animated mt-50">
     <?php $image = HomePage::get('banner_1_image'); ?>
     <img src="{{ url($image ? $image : '/frontend/assets/imgs/banner/banner-4.png')}}" alt="">

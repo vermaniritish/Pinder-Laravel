@@ -227,10 +227,18 @@ class HomeController extends BaseController
 			$productTags = ProductTag::whereIn('id', $product->tags ?: [])
 				->orderBy('name')
 				->get(['id', 'name']);
+
+			// "Other Products": on a uniform page only when its school has "Display Extra Products" on
+			$showOtherProducts = $product->school_id
+				? (bool) DB::table('schools')->where('id', $product->school_id)->value('show_extra_products')
+				: true;
+			$otherProducts = $showOtherProducts ? Products::getCommonProducts($product->id) : collect();
+
             return view('frontend.products.detail', [
                 'product' => $product,
 				'isUniformPage' => $product->school_id,
                 'similarProducts' => $similarProducts,
+				'otherProducts' => $otherProducts,
 				'productTags' => $productTags,
 				'offer' => $offer,
                 'logoOptions' => [
