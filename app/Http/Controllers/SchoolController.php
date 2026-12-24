@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller as BaseController;
 use App\Libraries\General;
 use App\Models\Admin\Settings;
 use App\Models\Admin\Products;
+use App\Models\API\Products as ListingProducts;
 use App\Models\Admin\School;
 use App\Models\Admin\ProductCategories;
 use Illuminate\Support\Facades\Validator;
@@ -57,10 +58,36 @@ class SchoolController extends BaseController
         if($school)
         {
             $categories = ProductCategories::select(['title', 'slug'])->where('status', 1)->orderBy('title', 'asc')->get();
+
+            // Common products, shown under "Other Products" when the school has "Display Extra Products" on
+            $otherProducts = collect();
+            if($school->show_extra_products)
+            {
+                $otherProducts = ListingProducts::select([
+                        'products.id',
+                        'products.title',
+                        'products.slug',
+                        'products.price',
+                        'products.max_price',
+                        'products.sku_number',
+                        'products.image',
+                        DB::raw('(Select offers.id from offers where offers.product_id = products.id and offers.status = 1 LIMIT 1) as offer'),
+                    ])
+                    ->where('products.common_product', 1)
+                    ->where('products.is_uniform', 0)
+                    ->whereNull('products.parent_id')
+                    ->where('products.status', 1)
+                    ->where('products.website_visible', 1)
+                    ->orderBy('products.title', 'asc')
+                    ->get();
+                $otherProducts->load('colors:id,title,color_code');
+            }
+
             return view('frontend.school.uniforms', [
                 'school' => $school,
                 'schoolId' => $id,
-                'categories' => $categories
+                'categories' => $categories,
+                'otherProducts' => $otherProducts
             ]);
         }
         else

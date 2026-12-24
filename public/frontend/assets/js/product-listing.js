@@ -568,9 +568,16 @@ else if($('#product-cat-page').length)
                 let scart = this.sizes.filter((item) => {
                     return (item.quantity && (item.quantity*1) > 0)
                 });
-                if(scart.length > 0) 
+                if(scart.length > 0)
                 {
+                    let custmomization = this.customization ? this.customization.filter((v) => v.initial && v.initial.trim()).map((v) => ({cost:v.cost, title: v.title, initial: v.initial})) : null;
+                    if (this.customization && this.customization.some(v => (!v.initial || !v.initial.trim()) && v.required )) {
+                        this.adding = false;
+                        set_notification('error', 'Please fill all mandate initials before proceeding.');
+                        return false;
+                    }
                     if(this.nonExchangeable && !this.accept) {
+                        this.adding = false;
                         set_notification('error', 'Please acknowledge to proceed.');
                         return false;
                     }
@@ -584,7 +591,7 @@ else if($('#product-cat-page').length)
                         headers: {
                             'Content-Type': 'application/json',
                         },
-                        body: JSON.stringify({cart: scart}),
+                        body: JSON.stringify({cart: scart, customization: custmomization}),
                     });
                     response = await response.json();
                     if(!response || !response.status) {
@@ -709,9 +716,10 @@ else if($('#product-cat-page').length)
                     : '';
             }
         },
-        mounted: function() 
+        mounted: function()
         {
             this.nonExchangeable = nonExchange ? true : false;
+            this.customization = $('#customization').length > 0 && $('#customization').text().trim() ? JSON.parse($('#customization').text().trim()) : null;
             this.id  = $('#productId').text().trim();
             let cart = localStorage.getItem('cart');
             cart = cart ? JSON.parse(cart) : [];
