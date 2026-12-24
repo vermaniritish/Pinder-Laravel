@@ -4,11 +4,12 @@
     <div class="col-12">
         <h3 class="section-title style-1 mb-30">{{ $title }}</h3>
     </div>
-    <div class="col-12">
-        <div class="row related-products">
+    <div class="col-12 related-products-wrap">
+        <div class="slider-arrow related-products-arrows" id="related-products-carousel-arrows"></div>
+        <div class="related-products related-products-carousel" id="related-products-carousel">
             @foreach($products as $p)
-            <div class="col-lg-3 col-md-4 col-12 col-sm-6">
-                <div class="product-cart-wrap small hover-up">
+            <div class="related-product-slide">
+                <div class="product-cart-wrap small">
                     <div class="product-img-action-wrap">
                         <div class="product-img product-img-zoom">
                             <a href="{{ url('/' . $p->slug) }}" tabindex="0">
@@ -54,6 +55,47 @@
         </div>
     </div>
 </div>
+@push('afterscripts')
+<style>
+    .related-products-wrap { position: relative; }
+    .related-products-carousel .related-product-slide { padding: 0 8px; }
+    .related-products-carousel .product-cart-wrap { margin-bottom: 0; }
+    .related-products-carousel .product-content-wrap { padding: 10px 6px 12px; }
+    .related-products-carousel .product-content-wrap h2 { font-size: 14px; line-height: 1.35; margin-bottom: 4px; }
+    .related-products-carousel .product-content-wrap span { font-size: 12px; }
+    .related-products-carousel .product-price span { font-size: 15px; }
+    .related-products-carousel .product-card-colors { margin-top: 6px; }
+    .related-products-arrows .slider-btn { width: 36px; height: 36px; line-height: 36px; }
+    .related-products-arrows .slider-btn.slider-prev { left: -6px; }
+    .related-products-arrows .slider-btn.slider-next { right: -6px; }
+</style>
+<script>
+    // Runs after the product page's Vue app has mounted (afterscripts stack),
+    // so Vue does not re-render the carousel markup after Slick builds it.
+    $(function () {
+        var $carousel = $('#related-products-carousel');
+        if (!$carousel.length || $carousel.hasClass('slick-initialized')) return;
+        $carousel.slick({
+            dots: false,
+            arrows: true,
+            infinite: $carousel.children().length > 5,
+            autoplay: true,
+            autoplaySpeed: 3000,
+            speed: 600,
+            slidesToShow: 5,
+            slidesToScroll: 1,
+            responsive: [
+                { breakpoint: 1200, settings: { slidesToShow: 4 } },
+                { breakpoint: 992,  settings: { slidesToShow: 3 } },
+                { breakpoint: 768,  settings: { slidesToShow: 2 } }
+            ],
+            prevArrow: '<span class="slider-btn slider-prev"><i class="fi-rs-angle-left"></i></span>',
+            nextArrow: '<span class="slider-btn slider-next"><i class="fi-rs-angle-right"></i></span>',
+            appendArrows: '#related-products-carousel-arrows'
+        });
+    });
+</script>
+@endpush
 <?php endif; ?>
 <div class="banner-img banner-big wow fadeIn f-none animated mt-50">
     <?php $image = HomePage::get('banner_1_image'); ?>
