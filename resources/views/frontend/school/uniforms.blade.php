@@ -45,58 +45,7 @@
                         </ul>
                     </nav>
                 </div>
-                @if($otherProducts->count() > 0)
-                <div class="school-other-products mt-50" v-pre>
-                    <h3 class="section-title style-1 mb-30">Other Products</h3>
-                    <div class="row product-grid-3">
-                        @foreach($otherProducts as $p)
-                        <div class="col-lg-4 col-md-4 col-6 col-sm-6">
-                            <div class="product-cart-wrap mb-30">
-                                <div class="product-img-action-wrap">
-                                    <div class="product-img product-img-zoom">
-                                        <a href="{{ url('/' . $p->slug) }}">
-                                            @if($p->image)
-                                                @foreach($p->image as $k => $image)
-                                                    @if($k == 0)
-                                                    <img class="default-img" src="{{ isset($image['small']) && $image['small'] ? $image['small'] : '' }}" alt="{{ $p->title }}">
-                                                    @endif
-                                                @endforeach
-                                            @else
-                                            <img class="default-img" src="{{ url('/frontend/assets/imgs/shop/product-2-1.jpg') }}" alt="{{ $p->title }}">
-                                            @endif
-                                            @if($p->offer)
-                                            <div class="offer-icon">
-                                                <img src="{{ url('/frontend/assets/imgs/offer2.png') }}" alt="Offer">
-                                            </div>
-                                            @endif
-                                        </a>
-                                    </div>
-                                </div>
-                                @if($p->colors && $p->colors->count() > 1)
-                                <div class="product-card-colors" aria-label="Available colours">
-                                    @foreach($p->colors as $color)
-                                    <span class="product-card-color" title="{{ $color->title }}" aria-label="{{ $color->title }}" style="{{ count(explode(',', $color->color_code)) > 1 ? 'background:linear-gradient(' . $color->color_code . ')' : 'background-color:' . $color->color_code }}"></span>
-                                    @endforeach
-                                </div>
-                                @endif
-                                <div class="product-content-wrap">
-                                    <h2><a href="{{ url('/' . $p->slug) }}">{{ $p->title }}</a></h2>
-                                    @if($p->sku_number)
-                                    <div><span>SKU: {{ $p->sku_number }}</span></div>
-                                    @endif
-                                    <div class="product-price">
-                                        <span>{{ _currency($p->price) }}</span>
-                                        @if($p->max_price)
-                                        <span class="old-price">{{ _currency($p->max_price) }}</span>
-                                        @endif
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        @endforeach
-                    </div>
-                </div>
-                @endif
+                @include('frontend.products.productCarousel', ['products' => $otherProducts, 'title' => 'Other Products', 'carouselId' => 'school-other-products-carousel'])
                 @include('frontend.school.schoolSection')
             </div>
 			@include('frontend.school.sidebar')        
