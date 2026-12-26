@@ -15,7 +15,7 @@ $version = '3.34';
     <meta http-equiv="x-ua-compatible" content="ie=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <!-- Favicon -->
-    <link rel="shortcut icon" type="image/x-icon" href="{{ url('frontend/assets/img/favicon.ico') }}">
+    <link rel="icon" href="{{ url($favicon ?: 'frontend/assets/imgs/theme/favicon.ico') }}">
     <!-- Template CSS -->
     <link href="https://fonts.googleapis.com/css2?family=Poppins&amp;family=Montserrat&amp;family=Playfair+Display&amp;family=Roboto&amp;family=Lobster&amp;family=Pacifico&amp;family=Oswald&amp;family=Raleway&amp;display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.9.0/css/all.min.css" integrity="sha512-q3eWabyZPc1XTCmF+8/LuE1ozpg5xxn7iO89yfSOd5/oKvyqLngoNGsx8jq92Y8eXJ/IRxQbEC+FGSYxtk2oiw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
