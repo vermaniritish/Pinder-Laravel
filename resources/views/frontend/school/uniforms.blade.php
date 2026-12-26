@@ -1,8 +1,15 @@
 @extends('layouts.frontendlayout')
 @push('meta')
-<title>{{$school->meta_title}}</title>
-<meta name="description" content="{{$school->meta_description}}">
-<meta property="og:title" content="{{$school->meta_title}}">
+@php
+    // Fall back to the school name when the admin has not filled in the meta fields
+    $metaTitle = trim($school->meta_title ?? '') ?: $school->name . ' Uniform | Pinders Schoolwear';
+    $metaDescription = trim($school->meta_description ?? '')
+        ?: 'Shop official ' . $school->name . ' uniform online at Pinders Schoolwear.';
+@endphp
+<title>{{ $metaTitle }}</title>
+<meta name="description" content="{{ $metaDescription }}">
+<meta property="og:title" content="{{ $metaTitle }}">
+<meta property="og:description" content="{{ $metaDescription }}">
 <meta property="og:type" content="website">
 @endpush
 @section('content')

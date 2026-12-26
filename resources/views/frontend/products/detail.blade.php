@@ -3,6 +3,25 @@ use App\Libraries\FileSystem;
 use Illuminate\Support\Str;
 ?>
 @extends('layouts.frontendlayout')
+@push('meta')
+@php
+    $metaName = $product->title . ($product->school_name ? ' - ' . $product->school_name : '');
+    $metaTitle = $metaName . ' | Pinders Schoolwear';
+    // Plain text only: descriptions are saved as HTML from the admin editor
+    $metaText = function ($html) {
+        $text = html_entity_decode(strip_tags(str_replace('<', ' <', $html ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        return Str::limit(trim(preg_replace('/\s+/u', ' ', $text)), 157);
+    };
+    $metaDescription = $metaText($product->short_description)
+        ?: $metaText($product->description)
+        ?: 'Shop ' . $metaName . ' online at Pinders Schoolwear.';
+@endphp
+<title>{{ $metaTitle }}</title>
+<meta name="description" content="{{ $metaDescription }}">
+<meta property="og:title" content="{{ $metaTitle }}">
+<meta property="og:description" content="{{ $metaDescription }}">
+<meta property="og:type" content="product">
+@endpush
 @section('content')
 <?php 
 $colorIds = Arr::pluck($product->colors, 'id'); 
