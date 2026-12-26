@@ -133,11 +133,11 @@ class Orders extends AppModel
             'completed' => ['label' => 'Completed', 'styles' => 'background-color: #d9ead3; color: #006600;', 'message' => 'Your order is in completed.', 
             'sms_message' => 'Your order {order_id} is completed.'
         ],
-            'partial_shipped' => ['label' => 'Partial Dispatched', 'styles' => 'background-color: #ccffcc; color: #006600;', 'message' => 'Your order is dispached partially.', 
+            'partial_shipped' => ['label' => 'Partial Dispatched', 'styles' => 'background-color: #ccffcc; color: #006600;', 'message' => 'Your order is dispatched partially.', 
             'sms_message' => ''
         ],
-            'shipped' => ['label' => 'Dispached', 'styles' => 'background-color: #cce5ff; color: #004080;', 'message' => 'Your order is dispached.', 
-            'sms_message' => 'Your order {order_id} is dispached.'
+            'shipped' => ['label' => 'Dispatched', 'styles' => 'background-color: #cce5ff; color: #004080;', 'message' => 'Your order is dispatched.', 
+            'sms_message' => 'Your order {order_id} is dispatched.'
         ],
             'being_refund' => ['label' => 'Being Refund', 'styles' => 'background-color: #dc3545; color: #FFF;', 'message' => 'This order is being refund.', 
             'sms_message' => ''
@@ -152,7 +152,17 @@ class Orders extends AppModel
             'sms_message' => 'This order {order_id} is cancelled.'
         ],
         ];
-        return $status && $statuses[$status] ? $statuses[$status] : $statuses;
+        if (!$status) {
+            return $statuses;
+        }
+
+        // Orders can hold a status that is not in the list above, show it as is instead of failing.
+        return $statuses[$status] ?? [
+            'label' => ucwords(str_replace('_', ' ', $status)),
+            'styles' => 'background-color: #e9ecef; color: #495057;',
+            'message' => '',
+            'sms_message' => ''
+        ];
     }
 
     public static function getShippingOptions()

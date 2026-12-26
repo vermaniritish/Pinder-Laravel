@@ -394,7 +394,10 @@ class HomeController extends AppController
 						$order->tax = ((($subtotal - $discount) * $order->tax_percentage) / 100) - $deductedTax;
 						$order->tax = $order->tax > 0 ? $order->tax : 0;
 						$order->total_amount = ($subtotal - $discount) + $order->tax + $order->delivery_cost;
-						$order->wallet_applied = $request->get('walletApplied') ? $request->get('walletApplied') : 0;
+						// Never trust the wallet amount sent by browser, use the real balance
+						$walletBalance = $request->get('walletApplied') > 0 && $order->customer_id ? (float) Users::where('id', $order->customer_id)->value('wallet') : 0;
+						$order->total_amount = round($order->total_amount, 2);
+						$order->wallet_applied = max(0, round(min($walletBalance, $order->total_amount), 2));
 						$order->save();
 					}
 
@@ -402,7 +405,7 @@ class HomeController extends AppController
 						'status' => true,
 						'id' => $order->id,
 						'orderId' => $order->prefix_id,
-						'amount' => $order->total_amount - $order->wallet_applied,
+						'amount' => round($order->total_amount - $order->wallet_applied, 2),
 						'walletApplied' => $order->wallet_applied > 0
 					]);
 				}

@@ -2313,7 +2313,7 @@ checkoutPage = new Vue({
 				response = await response.json();
                 if(response && response.status)
                 {
-                    if(response.amount *1 < 1 && response.walletApplied && response.id)
+                    if(response.amount *1 <= 0 && response.walletApplied && response.id)
                     {
                         return fetch(site_url+'/paypal/capture-order', {
                             method: 'post',
@@ -2336,7 +2336,7 @@ checkoutPage = new Vue({
                                 if(details && !details.status && details.message) {
                                     set_notification('error', details.message);
                                 }
-                                setTimout(function() {
+                                setTimeout(function() {
                                     window.location.href = site_url + "/paypal/error";
                                 }, 1000);
                             }

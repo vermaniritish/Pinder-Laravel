@@ -860,9 +860,10 @@ class OrdersController extends AppController
 		}
 		$data = $request->toArray();
 		$validator = Validator::make(
-		$request->toArray(),
+		array_merge($data, ['field' => $field]),
 		[
-			'flag' => 'required'
+			'field' => [Rule::in(['status'])],
+			'flag' => ['required', 'string', Rule::in(array_keys(Orders::getStatuses()))]
 		]
 		);
 		if (!$validator->fails()) {

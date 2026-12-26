@@ -11,6 +11,7 @@ use App\Models\Admin\Users;
 use App\Models\Admin\GiftVoucher;
 use App\Models\Admin\Settings;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class PayPalController extends Controller
 {
@@ -236,7 +237,12 @@ class PayPalController extends Controller
         $orderId = $request->input('orderId');
         if($manual)
         {
-            $order = Orders::find($orderId);
+            $payment = $this->payFromWallet($request, $orderId);
+            if(!$payment['status'])
+            {
+                return response()->json($payment);
+            }
+            $order = $payment['order'];
             $capture = (object) [
                 'status' => true,
                 'result' =>  (object) [
@@ -247,6 +253,15 @@ class PayPalController extends Controller
         else
         {
             $order = Orders::where('paypal_payment_data', $orderId)->limit(1)->first();
+            // Check the wallet part before any money is taken from PayPal
+            if($order && $order->wallet_applied > 0)
+            {
+                $balance = Users::where('id', $order->customer_id)->value('wallet');
+                if(round((float) $balance, 2) < round((float) $order->wallet_applied, 2))
+                {
+                    return response()->json(['status'=> false, 'message' => 'Insufficient balance in your wallet.']);
+                }
+            }
             $capture = $this->payPalService->captureOrder($orderId);
         }
 
@@ -262,9 +277,20 @@ class PayPalController extends Controller
             {
                 $order->paypal_payment_data = !$manual ? json_encode($capture->result) : null;
                 $order->paid = 1;
-                $order->save();
+                // Payment is done, so the order is received. Do not touch orders that already moved further.
+                $markReceived = !$order->status || $order->status == 'pending';
+                if($markReceived)
+                {
+                    $order->status = 'received';
+                    $order->status_at = date('Y-m-d H:i:s');
+                }
+                if($order->save() && $markReceived)
+                {
+                    $order->logStatusHistory('received', $order->id);
+                }
 
-                if($order && $order->wallet_applied > 0) {
+                // Wallet only orders are already deducted in payFromWallet
+                if(!$manual && $order->wallet_applied > 0) {
                     $user = Users::find($order->customer_id);
                     $user->wallet = $user->wallet - $order->wallet_applied;
                     $user->save();
@@ -317,6 +343,49 @@ class PayPalController extends Controller
         {
             return response()->json(['status' => false]);
         }
+    }
+
+    /**
+    * To pay the full order total from the wallet of the logged in customer.
+    * Rows are locked so that the same balance can not be used twice.
+    */
+    protected function payFromWallet(Request $request, $orderId)
+    {
+        $sessionUser = $request->session()->get('user');
+        if(!$sessionUser)
+        {
+            return ['status' => false, 'message' => 'Please login to pay from your wallet.'];
+        }
+
+        return DB::transaction(function() use ($sessionUser, $orderId) {
+            $order = Orders::where('id', (int) $orderId)->where('customer_id', $sessionUser->id)->lockForUpdate()->first();
+            if(!$order || $order->paid || ($order->status && $order->status != 'pending'))
+            {
+                return ['status' => false, 'message' => 'This order can not be paid.'];
+            }
+
+            $user = Users::where('id', $sessionUser->id)->lockForUpdate()->first();
+            $total = round((float) $order->total_amount, 2);
+            if(!$user || $total <= 0 || round((float) $user->wallet, 2) < $total)
+            {
+                return ['status' => false, 'message' => 'Insufficient balance in your wallet.'];
+            }
+
+            $user->wallet = round($user->wallet - $total, 2);
+            $user->save();
+            Wallet::create([
+                'user_id' => $user->id,
+                'amount' => -$total,
+                'mode' => 'deduct',
+                'payment_status' => 'paid'
+            ]);
+
+            $order->wallet_applied = $total;
+            $order->paid = 1;
+            $order->save();
+
+            return ['status' => true, 'order' => $order];
+        });
     }
 
     function sendEmail($request, $id)
