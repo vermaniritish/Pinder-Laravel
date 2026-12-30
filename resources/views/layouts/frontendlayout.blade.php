@@ -5,7 +5,7 @@ $logo = Settings::get('logo');
 $companyName = Settings::get('company_name');
 $googleKey = Settings::get('google_api_key');
 $gstTax = Settings::get('gst');
-$version = '3.37';
+$version = '3.39';
 ?>
 <!DOCTYPE html>
 <html class="no-js" lang="en">
@@ -21,6 +21,7 @@ $version = '3.37';
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.9.0/css/all.min.css" integrity="sha512-q3eWabyZPc1XTCmF+8/LuE1ozpg5xxn7iO89yfSOd5/oKvyqLngoNGsx8jq92Y8eXJ/IRxQbEC+FGSYxtk2oiw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
     <link rel="stylesheet" href="{{ url('frontend/assets/css/main.css?v=' . $version) }}">
     <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <link rel="stylesheet" href="{{ url('frontend/assets/css/chatbot.css?v=' . $version) }}">
     
     <script src="https://www.paypal.com/sdk/js?client-id=AcHH3SOCSzLpPXioPVl5m15be29_PrHru6j0v6aVpcQdx9padzQ3EXfXVPkBStFVx-7FZZ4ZJzDNKxKh&currency=GBP"></script>
 	<style>
@@ -39,6 +40,7 @@ $version = '3.37';
         @yield('content')
     </main>
     @include('layouts.partials.footer')
+    @include('layouts.partials.chatbot')
      <!-- Vendor JS-->
 
      <script>
@@ -92,6 +94,7 @@ $version = '3.37';
     <script src="{{ url('frontend/assets/js/shop.js?v='.$version) }}"></script>
     <script src="{{ url('frontend/assets/js/auth.js?v='.$version) }}"></script>
     <script src="{{ url('frontend/assets/js/product-listing.js?v='.$version) }}"></script>
+    <script src="{{ url('frontend/assets/js/chatbot.js?v='.$version) }}"></script>
     @stack('afterscripts')
 </body>
 

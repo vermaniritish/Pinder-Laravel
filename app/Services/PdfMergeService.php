@@ -81,26 +81,26 @@ class PdfMergeService
         $pdfPaths = [];
 
         foreach ($orders as $page) {
-            $path = public_path(
-                'uploads/orders/Order-' . $page->prefix_id . '.pdf'
+            $path = OrderAccess::pdfPath(
+                'Order-' . $page->prefix_id . '.pdf'
             );
             $pdfPaths[] = $path;
 
-            $path = public_path(
-                'uploads/orders/Order-Checklist-' . $page->prefix_id . '.pdf'
+            $path = OrderAccess::pdfPath(
+                'Order-Checklist-' . $page->prefix_id . '.pdf'
             );
             $pdfPaths[] = $path;
 
-            $path = public_path(
-                'uploads/orders/Order-Return-' . $page->prefix_id . '.pdf'
+            $path = OrderAccess::pdfPath(
+                'Order-Return-' . $page->prefix_id . '.pdf'
             );
             $pdfPaths[] = $path;
         }
 
         $outputFileName = $outputFileName
-            ?? 'merged-orders-' . time() . '.pdf';
+            ?? 'merged-orders-' . uniqid() . '.pdf';
 
-        $outputPath = public_path('uploads/' . $outputFileName);
+        $outputPath = OrderAccess::pdfPath($outputFileName);
 
         return $this->merge($pdfPaths, $outputPath);
     }

@@ -2,6 +2,7 @@
 
 namespace App\Mail;
 
+use App\Libraries\General;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
@@ -45,9 +46,9 @@ class MyMail extends Mailable
         {
             foreach($this->attachedFiles as $file)
             {
-                if( file_exists(public_path($file)) )
+                if( $path = General::attachmentPath($file) )
                 {
-                    $view->attach(public_path($file));
+                    $view->attach($path);
                 }
             }
         }

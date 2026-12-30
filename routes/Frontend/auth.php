@@ -18,6 +18,7 @@ Route::prefix('auth')->group(function () {
 	Route::get('logout', [AuthController::class, 'logout'])->name('logout');
 	Route::post('forgot-password', [AuthController::class, 'forgotPassword']);
 	Route::post('update-password', [AuthController::class, 'updatePassword']);
+	Route::middleware(['throttle:20,60'])->group(function () {
 	Route::get('/otp-verify/{hash}', [AuthController::class, 'otpVerify'])
     ->name('user.otpVerify');
 	Route::post('/otp-verify/{hash}', [AuthController::class, 'otpVerify'])
@@ -26,4 +27,5 @@ Route::prefix('auth')->group(function () {
     ->name('user.recoverPassword');
 	Route::post('/recover-password/{hash}', [AuthController::class, 'recoverPassword'])
 		->name('user.recoverPassword');
+	});
 });

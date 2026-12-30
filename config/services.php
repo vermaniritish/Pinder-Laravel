@@ -30,4 +30,19 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'parcelforce' => [
+        'username' => env('PARCELFORCE_USERNAME'),
+        'password' => env('PARCELFORCE_PASSWORD'),
+    ],
+
+    'dpd' => [
+        'username' => env('DPD_USERNAME'),
+        'password' => env('DPD_PASSWORD'),
+        'geo_client' => env('DPD_GEO_CLIENT'),
+    ],
+
+    'sms_works' => [
+        'token' => env('SMS_WORKS_TOKEN'),
+    ],
+
 ];

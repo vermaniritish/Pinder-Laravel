@@ -26,8 +26,6 @@ Route::middleware(['guest:api'])->group(function () {
     include "API/home.php";
     Route::get('/coupons', [CouponsController::class,'index'])
         ->name('api.coupons.index');
-
-    Route::post('/orders/{id}/ship', [\App\Http\Controllers\Admin\OrdersController::class, 'ship'])->name('admin.orders.ship');
 });
 
 Route::middleware(['adminApiAuth'])->group(function () {
@@ -37,6 +35,8 @@ Route::middleware(['adminApiAuth'])->group(function () {
     include "API/suppliers.php";
     include "API/purchaseOrders.php";
     include "API/purchaseOrderItems.php";
+
+    Route::post('/orders/{id}/ship', [\App\Http\Controllers\Admin\OrdersController::class, 'ship']);
 });
 
 Route::middleware(['apiAuth'])->group(function () {

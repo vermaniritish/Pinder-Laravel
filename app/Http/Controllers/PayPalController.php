@@ -473,7 +473,7 @@ class PayPalController extends Controller
                     if($phone){
                         $sent = \App\Libraries\SMSGateway::send(
                             $phone,  
-                            "Thank you for ordering with Pinder's Schoolwear. Your order no. is {$order->prefix_id}. Please check you Invoice at \n " . route('admin.orders.download', ['id' => $order->id])
+                            "Thank you for ordering with Pinder's Schoolwear. Your order no. is {$order->prefix_id}. Please check you Invoice at \n " . \App\Services\OrderAccess::signedInvoiceUrl($order->prefix_id)
                         );
                     }
         }
@@ -549,8 +549,8 @@ class PayPalController extends Controller
 		]);
 		$mpdf->showImageErrors = true;
 		$mpdf->WriteHTML($html);
-		$path = '/uploads/orders/Order-'.$page->prefix_id.'.pdf';
-		$mpdf->Output(public_path($path), 'F');
+		$path = \App\Services\OrderAccess::pdfPath('Order-'.$page->prefix_id.'.pdf');
+		$mpdf->Output($path, 'F');
 
 		$codes = [
 			'{order_id}' => $page->prefix_id,
@@ -561,7 +561,7 @@ class PayPalController extends Controller
 				$page->customer_email,
 				'order-placed',
 				$codes,
-				file_exists(public_path($path)) ? [$path] : 
+				file_exists($path) ? [$path] : 
                 null
 			);	
 		}
@@ -573,7 +573,7 @@ class PayPalController extends Controller
 				$notify,
 				'order-placed',
 				$codes,
-				file_exists(public_path($path)) ? [$path] : null
+				file_exists($path) ? [$path] : null
 			);
 		}
 	}

@@ -124,7 +124,7 @@ class AuthController extends AppController
     {
     	$otp = $request->get('otp');
 		$user = AdminAuth::getRow([
-			'token LIKE ?' => [
+			'token = ?' => [
 				General::decrypt($token)
 			],
 			'status' => 1
@@ -238,7 +238,7 @@ class AuthController extends AppController
     function recoverPassword(Request $request, $hash)
     {
     	$admin = Admins::getRow([
-    			'token like ?' => [$hash]
+    			'token = ?' => [$hash]
     		]);
     	if($admin)
     	{

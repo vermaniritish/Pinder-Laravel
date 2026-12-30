@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use App\Libraries\SMSGateway;
+use App\Services\OrderAccess;
 
 class PagesController extends BaseController
 {
@@ -124,10 +125,7 @@ class PagesController extends BaseController
     public function myOrders(Request $request) 
     {
         $user = Users::find($request->session()->get('user')->id);
-        $orders = Orders::where(function($query) use ($user) {
-            return $query->orWhere('customer_id', $user->id)
-                    ->orWhere('customer_email', 'LIKE', $user->email);
-        })->select([
+        $orders = OrderAccess::limitToOwner(Orders::query(), $user)->select([
             'orders.id', 'orders.prefix_id', 'orders.created', 'orders.status', 'orders.total_amount', 'orders.paid',
             'orders.shop_id',
             'shops.name as shop_name',
@@ -162,8 +160,8 @@ class PagesController extends BaseController
         
         if($request->isMethod('post'))
         {
-            $data = $request->toArray();
-            unset($data['_token']);
+            // Only these fields may be changed by the customer
+            $data = $request->only(['first_name', 'last_name', 'bio']);
             $validator = Validator::make(
                 $data,
                     [
@@ -200,7 +198,10 @@ class PagesController extends BaseController
     
     function contactUs(Request $request)
     {
-        $shops = Shops::select(['name', 'address','postcode', 'lat', 'lng'])->where(['status' => 1])->where('allow_pickup', 1)->get();
+        $shops = Shops::select(['id', 'name', 'address', 'postcode', 'lat', 'lng'])
+    ->where('status', 1)
+    ->whereIn('id', [1, 2, 3])
+    ->get();
     	if($request->isMethod('post'))
     	{
     		$data = $request->toArray();
@@ -231,7 +232,7 @@ class PagesController extends BaseController
                         '{number}' => $data['number'],
                         '{message}' => $data['message'],
                     ];
-                    $adminEmail = Settings::get('admin_notification_email');
+                    $adminEmail = Settings::get('company_email') ?: Settings::get('admin_notification_email');
                     if($adminEmail)
                     {
                         General::sendTemplateEmail($adminEmail, 'admin-contact-us-request-received', $adminData);
@@ -258,7 +259,8 @@ class PagesController extends BaseController
 
     function invoice(Request $request, $id)
     {
-        $order = Orders::where('prefix_id', $id)->limit(1)->first();
+        $user = OrderAccess::sessionUser($request);
+        $order = $user ? OrderAccess::limitToOwner(Orders::where('prefix_id', $id), $user)->first() : null;
         if($order)
         {
             $where = ['order_products.order_id' => $order->id];
@@ -288,14 +290,14 @@ class PagesController extends BaseController
         $data = $request->toArray();
         $user = Users::find($request->session()->get('user')->id);
         $order = null;
-        if($data)
+        if($request->filled(['orderid', 'email']))
         {
             $order = Orders::select(['parcels', 'shipment_tracking', 'shipping_gateway'])
                 ->leftJoin('users', 'users.id', '=', 'orders.customer_id')
+                ->where('prefix_id', trim($data['orderid']))
                 ->where(function($q) use ($data) {
-                    return $q->where('prefix_id', 'LIKE', trim($data['orderid']))
-                        ->orWhere('orders.customer_email', 'LIKE', $data['email'])
-                        ->orWhere('users.email', 'LIKE', $data['email']);
+                    return $q->where('orders.customer_email', trim($data['email']))
+                        ->orWhere('users.email', trim($data['email']));
                 })->limit(1)->first();
         }
         

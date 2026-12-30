@@ -42,13 +42,13 @@ class SendGrid
         {
             foreach($attachments as $file)
             {
-            	if(file_exists(public_path($file)))
+            	if($path = General::attachmentPath($file))
             	{
-            		$name = FileSystem::getFileNameFromPath(public_path($file));
-	            	$base64File = base64_encode( file_get_contents( public_path($file) ) );
+            		$name = FileSystem::getFileNameFromPath($path);
+	            	$base64File = base64_encode( file_get_contents( $path ) );
 	                $email->addAttachment(
 	                		$base64File,
-	                		mime_content_type(public_path($file)),
+	                		mime_content_type($path),
 	                		$name
 	                	);
 	            }

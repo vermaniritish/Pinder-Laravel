@@ -52,12 +52,16 @@ Route::prefix('admin')->middleware(['adminAuth'])->group(function () {
 });
 
 Route::middleware(['guest'])->group(function () {
-	Route::get('/orders/dpd-shipment/{id}', [OrderShipmentController::class, 'shipOrder']);
-	Route::get('/shipment/label', [OrderShipmentController::class, 'downloadLabel']);
+	// Staff only
+	Route::middleware(['adminAuth'])->group(function () {
+		Route::get('/orders/dpd-shipment/{id}', [OrderShipmentController::class, 'shipOrder']);
+		Route::get('/shipment/label', [OrderShipmentController::class, 'downloadLabel']);
+		Route::get('/merged-pdfs', [OrdersController::class, 'downloadMerged'])->name('admin.orders.downloadMerged');
+		Route::get('/e-invoice/checklist/{id}', [OrdersController::class, 'downloadChecklist'])->name('admin.orders.download-checklist');
+		Route::get('/e-invoice/return/policy/{id}', [OrdersController::class, 'downloadReturnpolicy'])->name('admin.orders.download-return-policy');
+	});
+	// Staff, the customer who owns the order, or a signed link. Checked in the controller
 	Route::get('/e-invoice/{id}', [OrdersController::class, 'download'])->name('admin.orders.download');
-	Route::get('/merged-pdfs', [OrdersController::class, 'downloadMerged'])->name('admin.orders.downloadMerged');
-	Route::get('/e-invoice/checklist/{id}', [OrdersController::class, 'downloadChecklist'])->name('admin.orders.download-checklist');
-	Route::get('/e-invoice/return/policy/{id}', [OrdersController::class, 'downloadReturnpolicy'])->name('admin.orders.download-return-policy');
 	Route::post('/paypal/create-order', [PayPalController::class, 'createOrder']);
 	Route::post('/paypal/capture-order', [PayPalController::class, 'captureOrder']);
 	Route::get('/paypal/success', [PayPalController::class, 'successMsg']);
@@ -67,6 +71,7 @@ Route::middleware(['guest'])->group(function () {
 	include "Admin/auth.php";
 	include "Frontend/auth.php";
 	include "Frontend/school.php";
+	include "Frontend/chatbot.php";
 	include "Frontend/home.php";
 });
 // Frontend Routes

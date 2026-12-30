@@ -330,7 +330,7 @@ class AuthController extends AppController
     function secondAuth(Request $request, $token)
     {
     	$user = ApiAuth::getRow([
-			'token LIKE ?' => [
+			'token = ?' => [
 				$token
 			],
 			'status' => 1
@@ -653,7 +653,7 @@ class AuthController extends AppController
     function recoverPassword(Request $request, $hash)
     {
     	$user = Admins::getRow([
-    			'token like ?' => [$hash]
+    			'token = ?' => [$hash]
     		]);
 
     	if($user)
@@ -740,7 +740,7 @@ class AuthController extends AppController
     function emailVerification(Request $request, $hash, $email = null)
     {
     	$user = Admins::getRow([
-				'token like ?' => [$hash]
+				'token = ?' => [$hash]
 			]);
 
 		if($user)

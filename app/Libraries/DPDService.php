@@ -17,9 +17,9 @@ class DPDService
 
     public function __construct()
     {
-        $this->username  = "pindersschoolwear";
-        $this->password  = "PINder062025";
-        $this->geoClient = "account/3026630";
+        $this->username  = config('services.dpd.username');
+        $this->password  = config('services.dpd.password');
+        $this->geoClient = config('services.dpd.geo_client');
         $this->baseUrl   = "https://api.dpdlocal.co.uk";
     }
 

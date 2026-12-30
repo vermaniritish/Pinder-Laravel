@@ -88,6 +88,18 @@ class General
 	}
 
 	/**
+	* Full path of an email attachment, given relative to the public folder or
+	* as a full path inside the private storage folder
+	**/
+	public static function attachmentPath($file)
+	{
+		if(is_file(public_path($file)))
+			return public_path($file);
+
+		return strpos($file, storage_path('app')) === 0 && is_file($file) ? $file : null;
+	}
+
+	/**
 	* To send template email
 	**/
 	public static function sendTemplateEmail($to, $template, $shortCodes = [], $attachments = [], $cc = null, $bcc = null)
@@ -117,6 +129,14 @@ class General
 				$message
 			);
 
+			// Codes, passwords and reset links must not be readable in the email logs
+			$secrets = array_fill_keys(['{verification_code}', '{otp}', '{one_time_password}', '{password}', '{recovery_link}', '{verification_link}'], '******');
+			$logMessage = str_replace (
+				array_keys($shortCodes),
+				array_values(array_merge($shortCodes, array_intersect_key($secrets, $shortCodes))),
+				$template->description
+			);
+
 			return General::sendEmail(
 				$to,
 				$subject,
@@ -124,7 +144,8 @@ class General
 				$cc,
 				$bcc,
 				$attachments,
-				$template->slug
+				$template->slug,
+				$logMessage
 			);
 		}
 		else
@@ -136,7 +157,7 @@ class General
 	/**
 	* To send email
 	**/
-	public static function sendEmail($to, $subject, $message, $cc = null, $bcc = null, $attachments = [], $slug = null)
+	public static function sendEmail($to, $subject, $message, $cc = null, $bcc = null, $attachments = [], $slug = null, $logMessage = null)
 	{
 		$from = Settings::get('from_email');
 		$emailMethod = Settings::get('email_method');
@@ -145,7 +166,7 @@ class General
 		$log = EmailLogs::create([
 			'slug' => $slug,
 			'subject' => $subject,
-			'description' => $message,
+			'description' => $logMessage !== null ? $logMessage : $message,
 			'from' => $from,
 			'to' => is_array($to) ? implode(', ', $to) : $to,
 			'cc' => $cc,

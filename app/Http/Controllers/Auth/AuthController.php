@@ -205,7 +205,7 @@ class AuthController extends Controller {
     function otpVerify(Request $request, $hash)
     {
     	$user = Users::getRow([
-    			'token like ?' => [$hash]
+    			'token = ?' => [$hash]
     		]);
     	if($user)
     	{
@@ -255,7 +255,7 @@ class AuthController extends Controller {
     function recoverPassword(Request $request, $hash)
     {
     	$user = Users::getRow([
-    			'token like ?' => [$hash]
+    			'token = ?' => [$hash]
     		]);
     	if($user)
     	{

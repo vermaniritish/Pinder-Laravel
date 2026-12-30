@@ -27,6 +27,7 @@ use App\Http\Controllers\Admin\AppController;
 use App\Libraries\General;
 use App\Models\Admin\Addresses;
 use App\Models\Admin\AdminAuth;
+use App\Services\OrderAccess;
 use App\Models\Admin\OrderProductRelation;
 use App\Models\Admin\Orders;
 use App\Models\Admin\OrderStatusHistory;
@@ -410,9 +411,20 @@ class OrdersController extends AppController
 
 	function download(Request $request, $id)
     {
-		$id = Orders::select(['id'])->where(function($q) use ($id) {
+		$order = Orders::select(['id'])->where(function($q) use ($id) {
 			return $q->where('id', $id)->orWhere('prefix_id', $id);
-		})->limit(1)->pluck('id')->first();
+		});
+		// Staff and signed links can open any order, customers only their own
+		if(!AdminAuth::getLoginId() && !$request->hasValidSignature(false))
+		{
+			$user = OrderAccess::sessionUser($request);
+			if(!$user)
+			{
+				return redirect('/login');
+			}
+			OrderAccess::limitToOwner($order, $user);
+		}
+		$id = $order->limit(1)->pluck('id')->first();
     	if($id)
 		{
 			$page = Orders::get($id);
@@ -441,23 +453,15 @@ class OrdersController extends AppController
 
 			$mpdf->WriteHTML($html);
 
-			// Folder path
-			$folder = public_path('/uploads/orders');
-
-			// Create folder if not exists
-			if (!file_exists($folder)) {
-				mkdir($folder, 0777, true);
-			}
-
 			// File path
 			$fileName = 'Order-' . $page->prefix_id . '.pdf';
 
-			$filePath = $folder . '/' . $fileName;
+			$filePath = OrderAccess::pdfPath($fileName);
 			// Save PDF
 			$mpdf->Output($filePath, \Mpdf\Output\Destination::FILE);
 
 			// Download response
-			return redirect("/uploads/orders/Order-{$page->prefix_id}.pdf");
+			return OrderAccess::pdfResponse($filePath);
 		}
 		else
 		{
@@ -496,23 +500,15 @@ class OrdersController extends AppController
 			$mpdf->showImageErrors = true;
 			$mpdf->WriteHTML($html);
             
-			// Folder path
-			$folder = public_path('/uploads/orders');
-
-			// Create folder if not exists
-			if (!file_exists($folder)) {
-				mkdir($folder, 0777, true);
-			}
-
 			// File path
 			$fileName = 'Order-Checklist-' . $page->prefix_id . '.pdf';
 
-			$filePath = $folder . '/' . $fileName;
+			$filePath = OrderAccess::pdfPath($fileName);
 			// Save PDF
 			$mpdf->Output($filePath, \Mpdf\Output\Destination::FILE);
 
 			// Download response
-			return redirect("/uploads/orders/$fileName");
+			return OrderAccess::pdfResponse($filePath);
 		}
 		else
 		{
@@ -543,23 +539,15 @@ class OrdersController extends AppController
 		$mpdf->showImageErrors = true;
 		$mpdf->WriteHTML($html);
 
-		// Folder path
-		$folder = public_path('/uploads/orders');
-
-		// Create folder if not exists
-		if (!file_exists($folder)) {
-			mkdir($folder, 0777, true);
-		}
-
 		// File path
 		$fileName = 'Order-Return-' . $page->prefix_id . '.pdf';
 
-		$filePath = $folder . '/' . $fileName;
+		$filePath = OrderAccess::pdfPath($fileName);
 		// Save PDF
 		$mpdf->Output($filePath, \Mpdf\Output\Destination::FILE);
 
 		// Download response
-		return redirect("/uploads/orders/$fileName");
+		return OrderAccess::pdfResponse($filePath);
 		
     }
 
@@ -1035,11 +1023,9 @@ class OrdersController extends AppController
 		elseif($request->get('ship') && $shipOption)
 		{
 			$PFELENDPOINT = "https://expresslink.parcelforce.net/ws";
-			$PFELUSERNAME = "EL_WDMEOQK";
-			$PFELPWD = "zzj033se";
+			$PFELUSERNAME = config('services.parcelforce.username');
+			$PFELPWD = config('services.parcelforce.password');
 			$PFELWDMONLINEURL = "https://www.parcelforce.net/";
-			$PFELWDMONLINEUSERNAME = "WDMEOQK";
-			$PFELWDMONLINEPWD = "7v5cqsc6";
 			
 			$PFWSDLNAMESPACE = "http://www.parcelforce.net/ws/ship/V14";
 			$PFELDPTNO = "1";
