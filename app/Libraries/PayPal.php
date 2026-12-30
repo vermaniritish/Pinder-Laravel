@@ -7,7 +7,10 @@ use PayPalCheckoutSdk\Core\SandboxEnvironment;
 use PayPalCheckoutSdk\Core\ProductionEnvironment;
 use PayPalCheckoutSdk\Orders\OrdersCreateRequest;
 use PayPalCheckoutSdk\Orders\OrdersCaptureRequest;
-use PayPalHttp\HttpException;
+use PayPalCheckoutSdk\Orders\OrdersGetRequest;
+use PayPalHttp\HttpRequest;
+use PayPalHttp\IOException;
+use Illuminate\Support\Facades\Log;
 
 class PayPal
 {
@@ -44,9 +47,8 @@ class PayPal
         
             $response = $this->client->execute($request);
             return $response;
-        } catch (\HttpException $ex) {
-            // Handle the exception
-           return ['status' => false, 'message' => $ex->getMessage()];
+        } catch (IOException $ex) {
+            return $this->failed($ex);
         }
     }
 
@@ -58,9 +60,47 @@ class PayPal
         
             $response = $this->client->execute($request);
             return $response;
-        } catch (\HttpException $ex) {
-            // Handle the exception
-           return ['status' => false, 'message' => $ex->getMessage()];
+        } catch (IOException $ex) {
+            return $this->failed($ex);
         }
+    }
+
+    /**
+    * To get the current state of an order from PayPal
+    */
+    public function getOrder($orderId)
+    {
+        try {
+            return $this->client->execute(new OrdersGetRequest($orderId));
+        } catch (IOException $ex) {
+            return $this->failed($ex);
+        }
+    }
+
+    /**
+    * To check that a webhook was really sent by PayPal.
+    * Returns true / false, or null when PayPal could not be asked.
+    */
+    public function verifyWebhook(array $headers, $rawEvent)
+    {
+        $request = new HttpRequest('/v1/notifications/verify-webhook-signature', 'POST');
+        $request->headers['Content-Type'] = 'application/json';
+        // The event must be sent back exactly as received, so it is not decoded and encoded again
+        $request->body = substr(json_encode($headers + ['webhook_id' => config('paypal.webhook_id')]), 0, -1)
+            . ',"webhook_event":' . $rawEvent . '}';
+
+        try {
+            $response = $this->client->execute($request);
+            return ($response->result->verification_status ?? null) === 'SUCCESS';
+        } catch (IOException $ex) {
+            $this->failed($ex);
+            return null;
+        }
+    }
+
+    private function failed(IOException $ex)
+    {
+        Log::error('PayPal request failed: ' . $ex->getMessage());
+        return ['status' => false, 'message' => 'Payment could not be completed. Please try again or contact us.'];
     }
 }

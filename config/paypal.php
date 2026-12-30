@@ -3,6 +3,7 @@
 return [
     'client_id' => env('PAYPAL_CLIENT_ID'),
     'secret' => env('PAYPAL_SECRET'),
+    'webhook_id' => env('PAYPAL_WEBHOOK_ID'),
     'settings' => [
         'mode' => env('PAYPAL_MODE', 'sandbox'),
         'http.ConnectionTimeOut' => 30,

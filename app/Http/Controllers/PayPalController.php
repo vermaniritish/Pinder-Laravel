@@ -12,6 +12,7 @@ use App\Models\Admin\GiftVoucher;
 use App\Models\Admin\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 
 class PayPalController extends Controller
 {
@@ -76,9 +77,13 @@ class PayPalController extends Controller
         }
         else
         {
-            $booking = Orders::select(['id', 'paypal_payment_data'])->where('prefix_id', $request->get('id'))->limit(1)->first();
-            $amount = $request->input('amount');
-            $amount = round($amount, 2);
+            $booking = Orders::where('prefix_id', (string) $request->get('id'))->limit(1)->first();
+            // The amount always comes from the saved order, never from the browser
+            $amount = $booking ? $this->payableAmount($booking) : 0;
+            if(!$booking || $booking->paid || $amount <= 0)
+            {
+                return response()->json(['status'=> false, 'message' => 'This order can not be paid.']);
+            }
             $order = $this->payPalService->createOrder($request->get('id'), $amount);
             if($order && is_array($order) && isset($order['status']) && !$order['status'])
             {
@@ -243,18 +248,24 @@ class PayPalController extends Controller
                 return response()->json($payment);
             }
             $order = $payment['order'];
-            $capture = (object) [
-                'status' => true,
-                'result' =>  (object) [
-                    'status' => 'COMPLETED'
-                ]
-            ];
+            $this->markReceived($order);
+            $this->notifyOrderPaid($order);
+            return response()->json(['status' => true, 'id' => $order->prefix_id]);
         }
         else
         {
-            $order = Orders::where('paypal_payment_data', $orderId)->limit(1)->first();
+            $order = $this->findPayPalOrder($orderId);
+            if(!$order)
+            {
+                return response()->json(['status'=> false, 'message' => 'This order can not be paid.']);
+            }
+            // The webhook can be faster than the browser
+            if($order->paid)
+            {
+                return response()->json(['status' => true, 'id' => $order->prefix_id]);
+            }
             // Check the wallet part before any money is taken from PayPal
-            if($order && $order->wallet_applied > 0)
+            if($order->wallet_applied > 0)
             {
                 $balance = Users::where('id', $order->customer_id)->value('wallet');
                 if(round((float) $balance, 2) < round((float) $order->wallet_applied, 2))
@@ -263,63 +274,197 @@ class PayPalController extends Controller
                 }
             }
             $capture = $this->payPalService->captureOrder($orderId);
-        }
-
-        
-        
-        if($capture  && is_array($capture) && isset($capture['status']) && !$capture['status'])
-        {
-            return response()->json(['status'=> false, 'message' => $capture['message']]);
-        }
-        elseif($capture && $capture->result && in_array($capture->result->status, ['APPROVED', 'COMPLETED']))
-        {
-            if($order)
+            if(is_array($capture))
             {
-                $order->paypal_payment_data = !$manual ? json_encode($capture->result) : null;
-                $order->paid = 1;
-                // Payment is done, so the order is received. Do not touch orders that already moved further.
-                $markReceived = !$order->status || $order->status == 'pending';
-                if($markReceived)
+                // It may already be captured by an earlier request that lost its connection
+                $error = $capture;
+                $capture = $this->payPalService->getOrder($orderId);
+                if(is_array($capture) || ($capture->result->status ?? null) != 'COMPLETED')
                 {
-                    $order->status = 'received';
-                    $order->status_at = date('Y-m-d H:i:s');
+                    return response()->json($error);
                 }
-                if($order->save() && $markReceived)
-                {
-                    $order->logStatusHistory('received', $order->id);
-                }
+            }
 
-                // Wallet only orders are already deducted in payFromWallet
-                if(!$manual && $order->wallet_applied > 0) {
-                    $user = Users::find($order->customer_id);
-                    $user->wallet = $user->wallet - $order->wallet_applied;
-                    $user->save();
-                    Wallet::create([
-                        'user_id' => $user->id,
-                        'amount' => -$order->wallet_applied,
-                        'mode' => 'deduct',
-                        'payment_status' => 'paid'
-                    ]);
-                }
+            if(($capture->result->status ?? null) != 'COMPLETED')
+            {
+                return response()->json(['status' => false]);
+            }
+            if(!$this->confirmOrder($order->id, $capture->result))
+            {
+                return response()->json(['status' => false, 'message' => 'We received your payment but could not confirm the order. Please do not pay again and contact us with order no. ' . $order->prefix_id . '.']);
+            }
+            return response()->json(['status' => true, 'id' => $order->prefix_id]);
+        }
+    }
 
-                // $pros = [];
-                $listing = OrderProductRelation::getListing($request, ['order_products.order_id' => $order->id]);
-                if($listing->count() > 0)
-                foreach($listing->items() as $k => $row):
-                	$pros[] = "o {$row->product_title} | *Qty: {$row->quantity}*";
-                endforeach;
-                $textMessage = "\nId: *{$order->prefix_id}*\nCustomer Name: *{$order->customer_name} - " . ($order->customer ? $order->customer->phonenumber : '') . "*\nAddress: *".implode(', ', array_filter([$order->address]))."*\nBooking Time: *"._d($order->booking_date)." | " . _time($order->booking_time) ."*\n".($order->latitude && $order->longitude ? "Locations:\nhttps://maps.google.com/maps?q={$order->latitude},{$order->longitude}&z=17&hl=en" : "")."\n----------------------------\n".implode("\n", $pros);
+    /**
+    * Called by PayPal when a payment is taken, even if the customer lost the connection.
+    * Any response other than 2xx makes PayPal send the event again later.
+    */
+    public function webhook(Request $request)
+    {
+        if(!config('paypal.webhook_id'))
+        {
+            Log::error('PayPal webhook received but PAYPAL_WEBHOOK_ID is not set.');
+            return response()->json(['status' => false], 500);
+        }
 
-                $codes = [
-                	'{order_id}' => $order->prefix_id,
-                	'{order_information}' => nl2br($textMessage),
-                	'{order_button}' => '<br /><br /><a href="'.url('/my-orders/'.$order->prefix_id).'" target="_blank" style="padding:30px;background:pink;">View Order</a>'
-                ];
+        $event = json_decode($request->getContent());
+        if(!is_object($event) || !$request->header('PAYPAL-TRANSMISSION-SIG'))
+        {
+            return response()->json(['status' => false], 400);
+        }
 
-                try
-                {
-                    $this->sendEmail($request, $order->id);
+        $verified = $this->payPalService->verifyWebhook([
+            'auth_algo' => $request->header('PAYPAL-AUTH-ALGO'),
+            'cert_url' => $request->header('PAYPAL-CERT-URL'),
+            'transmission_id' => $request->header('PAYPAL-TRANSMISSION-ID'),
+            'transmission_sig' => $request->header('PAYPAL-TRANSMISSION-SIG'),
+            'transmission_time' => $request->header('PAYPAL-TRANSMISSION-TIME'),
+        ], $request->getContent());
+        if(!$verified)
+        {
+            return response()->json(['status' => false], $verified === null ? 500 : 400);
+        }
 
+        if(($event->event_type ?? null) != 'PAYMENT.CAPTURE.COMPLETED')
+        {
+            return response()->json(['status' => true]);
+        }
+
+        $payPalId = $event->resource->supplementary_data->related_ids->order_id ?? null;
+        $order = $this->findPayPalOrder($payPalId);
+        if(!$order)
+        {
+            // Gift vouchers and wallet top ups are not handled here
+            Log::warning('PayPal webhook: no shop order found for PayPal order ' . $payPalId);
+            return response()->json(['status' => true]);
+        }
+
+        if(!$order->paid)
+        {
+            $payment = $this->payPalService->getOrder($payPalId);
+            if(is_array($payment))
+            {
+                return response()->json(['status' => false], 500);
+            }
+            $this->confirmOrder($order->id, $payment->result);
+        }
+
+        return response()->json(['status' => true]);
+    }
+
+    /**
+    * The PayPal order id is stored alone until the payment is confirmed, then inside the PayPal response.
+    */
+    protected function findPayPalOrder($payPalId)
+    {
+        if(!is_string($payPalId) || !preg_match('/^[A-Z0-9]+$/i', $payPalId))
+        {
+            return null;
+        }
+        return Orders::where('paypal_payment_data', $payPalId)
+            ->orWhere(function($q) use ($payPalId) {
+                $q->where('paid', 1)->where('paypal_payment_data', 'LIKE', '%"id":"' . $payPalId . '"%');
+            })
+            ->limit(1)
+            ->first();
+    }
+
+    protected function payableAmount($order)
+    {
+        return round((float) $order->total_amount - (float) $order->wallet_applied, 2);
+    }
+
+    /**
+    * To mark an order as paid from a PayPal order which is already captured.
+    * Used by the browser and by the webhook. The order row is locked, so when both
+    * arrive together the wallet, emails and SMS are still processed only once.
+    */
+    protected function confirmOrder($id, $payment)
+    {
+        $confirmed = false;
+        $order = DB::transaction(function() use ($id, $payment, &$confirmed) {
+            $order = Orders::where('id', $id)->lockForUpdate()->first();
+            if(!$order || $order->paid)
+            {
+                return $order;
+            }
+
+            $amount = $payment->purchase_units[0]->payments->captures[0]->amount ?? null;
+            if(($payment->status ?? null) != 'COMPLETED' || !$amount || $amount->currency_code != 'GBP' || round((float) $amount->value, 2) < $this->payableAmount($order))
+            {
+                Log::error('PayPal payment does not match the order ' . $order->prefix_id . ', please check it manually.', [
+                    'paypal_id' => $payment->id ?? null,
+                    'paypal_status' => $payment->status ?? null,
+                    'captured' => $amount->value ?? null,
+                    'expected' => $this->payableAmount($order)
+                ]);
+                return null;
+            }
+
+            $order->paypal_payment_data = json_encode($payment);
+            $order->paid = 1;
+            $this->markReceived($order);
+
+            // Wallet only orders are already deducted in payFromWallet
+            if($order->wallet_applied > 0) {
+                $user = Users::where('id', $order->customer_id)->lockForUpdate()->first();
+                $user->wallet = $user->wallet - $order->wallet_applied;
+                $user->save();
+                Wallet::create([
+                    'user_id' => $user->id,
+                    'amount' => -$order->wallet_applied,
+                    'mode' => 'deduct',
+                    'payment_status' => 'paid'
+                ]);
+            }
+
+            $confirmed = true;
+            return $order;
+        });
+
+        if($confirmed)
+        {
+            $this->notifyOrderPaid($order);
+        }
+        return $order ? true : false;
+    }
+
+    /**
+    * Payment is done, so the order is received. Do not touch orders that already moved further.
+    */
+    protected function markReceived($order)
+    {
+        $markReceived = !$order->status || $order->status == 'pending';
+        if($markReceived)
+        {
+            $order->status = 'received';
+            $order->status_at = date('Y-m-d H:i:s');
+        }
+        if($order->save() && $markReceived)
+        {
+            $order->logStatusHistory('received', $order->id);
+        }
+    }
+
+    /**
+    * The order is already paid here, so a failed email or SMS must never fail the request.
+    */
+    protected function notifyOrderPaid($order)
+    {
+        try
+        {
+            // Blank request, listing reads page and sort from it
+            $this->sendEmail(new Request(), $order->id);
+        }
+        catch(\Throwable $e)
+        {
+            Log::error('Order email failed for ' . $order->prefix_id . ': ' . $e->getMessage());
+        }
+
+        try
+        {
                     $phone = preg_replace('/\D/', '', $order->customer_phone);
                     if(!$phone && $order->customer && $order->customer->phonenumber)
                     {
@@ -331,17 +476,10 @@ class PayPalController extends Controller
                             "Thank you for ordering with Pinder's Schoolwear. Your order no. is {$order->prefix_id}. Please check you Invoice at \n " . route('admin.orders.download', ['id' => $order->id])
                         );
                     }
-                }
-                catch(\Exceeption $e)
-                {
-                    
-                }
-            }
-            return response()->json(['status' => true, 'id' => $order->prefix_id]);
         }
-        else
+        catch(\Throwable $e)
         {
-            return response()->json(['status' => false]);
+            Log::error('Order SMS failed for ' . $order->prefix_id . ': ' . $e->getMessage());
         }
     }
 

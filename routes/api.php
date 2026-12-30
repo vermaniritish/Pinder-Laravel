@@ -18,6 +18,9 @@ use App\Http\Controllers\API\ProductsController;
 |
 */
 
+// Called by PayPal, protected by the PayPal signature
+Route::post('/paypal/webhook', [\App\Http\Controllers\PayPalController::class, 'webhook'])->name('api.paypal.webhook');
+
 Route::middleware(['guest:api'])->group(function () {
     include "API/actions.php";
     include "API/home.php";
