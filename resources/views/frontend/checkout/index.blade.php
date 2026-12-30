@@ -22,17 +22,22 @@
         </div>
     </div>
     <div v-else class="container">
-        @if(!$user)
-        <div class="row">
-            <div class="col-lg-6 mb-sm-15">
-                <div class="toggle_info">
+        <div class="row" @if($user) v-if="!shipToSchoolOnly && !freeDeliveryProgress.reached" @endif>
+            @if(!$user)
+            <div class="col-lg-6 mb-30">
+                <div class="toggle_info h-100 d-flex align-items-center">
                     <span><i class="fi-rs-user mr-10"></i><span class="text-muted">Already have an account?</span> <a href="{{url('/login?redirect=checkout')}}">Click here to login</a></span>
                 </div>
             </div>
+            @endif
+            <div class="{{ $user ? 'col-12' : 'col-lg-6' }}" v-if="!shipToSchoolOnly && !freeDeliveryProgress.reached">
+                @include('frontend.partials.free-delivery-banner', ['showAddMore' => true])
+            </div>
         </div>
+        @if(!$user)
         <div class="row">
             <div class="col-12">
-                <div class="divider mt-50 mb-50"></div>
+                <div class="divider mt-20 mb-50"></div>
             </div>
         </div>
         @endif

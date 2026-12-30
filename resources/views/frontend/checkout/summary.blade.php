@@ -109,6 +109,7 @@ $gstTax = Settings::get('gst'); ?>
                             <div class="custome-radio" v-if="!shipToSchoolOnly && parcelforceEnable">
                                 <input class="form-check-input" required="" type="radio" name="shipping_option" value="parcelforce" id="exampleRadios1a" @change="handleShipping">
                                 <label class="form-check-label" for="exampleRadios1a" data-bs-toggle="collapse" data-target="#parcellavbel"  aria-controls="parcellavbel">{{ _currency($settings['shipping_cost_parcelforce']) }} - Ship to Address by Parcel Force</label>
+                                <div v-if="!freeDeliveryProgress.reached"><span class="fdb-badge">FREE when you spend £@{{ freeDeliveryProgress.threshold }} or more</span></div>
                                 <div class="form-group collapse in" id="parcellavbel">
                                     <p class="text-muted mt-5"></p>
                                 </div>
@@ -122,6 +123,7 @@ $gstTax = Settings::get('gst'); ?>
                                 $shiptax  = $shipping - $base;
                                 ?>
                                 <label class="form-check-label" for="dpd" data-bs-toggle="collapse" data-target="#dpdlabel"  aria-controls="dpdlabel">{{ _currency($shipping) }} - Ship to Address by DPD including VAT {{ _currency($shiptax) }}</label>
+                                <div v-if="!freeDeliveryProgress.reached"><span class="fdb-badge">FREE when you spend £@{{ freeDeliveryProgress.threshold }} or more</span></div>
                                 <div class="form-group collapse in" id="dpdlabel">
                                     <p class="text-muted mt-5"></p>
                                 </div>
@@ -182,6 +184,7 @@ $gstTax = Settings::get('gst'); ?>
             </tbody>
         </table>
     </div>
+    @include('frontend.partials.order-confirmation-notice')
     <div class="bt-1 border-color-1 mt-30 mb-30"></div>
     <!-- <div class="payment_method">
         <div class="mb-25">

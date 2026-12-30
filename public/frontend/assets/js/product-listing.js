@@ -1412,6 +1412,17 @@ function renderLogoInfo(c) {
 
     return amount > 0 ? `<span class="text-danger font-xs" style="color:#ee2761">${(amount > 0) ? (`Price for ` + `${((totalLogos*1 + totalTxts*1) + (totalTxts > 0 ? ` ${totalTxts > 1 ? ` customisations are ` : ` customisation is `} ` : (totalLogos > 1 ? ` customisations are ` : ` customisation is `)))} <strong>£${amount.toFixed(2)}</strong>`) : ''}</span><br />`  + html : '';
 }
+// Progress towards the free delivery offer. Uses the same subtotal and £50 fallback as the order API.
+function freeDeliveryProgress(subtotal) {
+    let threshold = freeDelivery && (freeDelivery.min_cart_price*1) > 0 ? (freeDelivery.min_cart_price*1) : 50;
+    subtotal = (subtotal*1) > 0 ? (subtotal*1) : 0;
+    return {
+        threshold: Number.isInteger(threshold) ? threshold : threshold.toFixed(2),
+        remaining: Math.max(threshold - subtotal, 0).toFixed(2),
+        percent: Math.min((subtotal / threshold) * 100, 100),
+        reached: subtotal >= threshold
+    };
+}
 if($('#cart-page').length)
 var minicart = new Vue({
     el: '#cart-page',
@@ -1426,6 +1437,11 @@ var minicart = new Vue({
         oneTimeCost: 0,
         logoPricesDynamix: [],
         walletAmount: null
+    },
+    computed: {
+        freeDeliveryProgress() {
+            return freeDeliveryProgress(this.calculate().subtotal);
+        }
     },
     methods: {
         gstVal() {
@@ -1837,6 +1853,9 @@ checkoutPage = new Vue({
         walletAmount: ``
     },
     computed: {
+        freeDeliveryProgress() {
+            return freeDeliveryProgress(this.calculate().subtotal);
+        },
         shipToSchoolOnly: function() {
             return this.cart.some((item) => Number(item.ship_to_school) === 1);
         }

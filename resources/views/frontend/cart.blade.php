@@ -19,6 +19,7 @@
     <div class="container">
         <div class="row">
             <div class="col-12">
+                @include('frontend.partials.free-delivery-banner')
                 <div class="table-responsive" style="overflow:unset">
                     <table class="table shopping-summery clean">
                         <thead>
