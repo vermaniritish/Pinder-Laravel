@@ -33,7 +33,7 @@ class OrderSecurityTest extends TestCase
 
     protected function tearDown(): void
     {
-        @unlink(storage_path('app/orders/Order-PSW-9900001.pdf'));
+        array_map('unlink', glob(storage_path('app/orders/Order-*PSW-9900001.pdf')));
         parent::tearDown();
     }
 
@@ -66,6 +66,50 @@ class OrderSecurityTest extends TestCase
             $this->get($url)->assertRedirect(route('admin.login'));
         }
         $this->postJson("/api/orders/$id/ship")->assertStatus(401);
+    }
+
+    public function test_staff_link_from_the_shop_system_opens_only_its_own_path()
+    {
+        $id = $this->order();
+        DB::statement('CREATE TEMPORARY TABLE staff_access_tokens (token_hash CHAR(64) PRIMARY KEY, admin_id INT, expires_at INT UNSIGNED)');
+        $link = function ($path, $seconds = 300) {
+            $token = bin2hex(random_bytes(32));
+            DB::table('staff_access_tokens')->insert([
+                'token_hash' => hash('sha256', "$token|$path"), 'admin_id' => 1, 'expires_at' => DB::raw("UNIX_TIMESTAMP() + $seconds"),
+            ]);
+
+            return $path . (str_contains($path, '?') ? '&' : '?') . "staff_token=$token";
+        };
+
+        foreach (["/e-invoice/$id", "/e-invoice/checklist/$id", "/e-invoice/return/policy/$id"] as $path) {
+            $this->get($link($path))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+            $this->get($link($path, -10))->assertStatus(302);
+        }
+
+        $this->get(str_replace("/$id", '/' . ($id + 1), $link("/e-invoice/$id")))->assertRedirect('/login');
+        $merged = $link("/merged-pdfs?ids=$id");
+        $this->get(str_replace("ids=$id", "ids=$id,1", $merged))->assertRedirect(route('admin.login'));
+        $this->get(str_replace('&staff', '&ids=1&staff', $merged))->assertRedirect(route('admin.login'));
+        $this->postJson(str_replace("ship", 'ship2', $link("/api/orders/$id/ship")))->assertStatus(404);
+        $this->postJson($link('/api/orders/0/ship'))->assertStatus(200);
+    }
+
+    public function test_merged_pdfs_creates_missing_order_pdfs()
+    {
+        $id = $this->order();
+        $this->partialMock(\App\Services\PdfMergeService::class, function ($mock) {
+            // qpdf itself is not needed here, only the files handed to it
+            $mock->shouldReceive('merge')->once()->andReturnUsing(function ($paths) {
+                $this->assertCount(3, $paths);
+                foreach ($paths as $path) {
+                    $this->assertFileExists($path);
+                }
+
+                return $paths[0];
+            });
+        });
+
+        $this->actingAs(AdminAuth::firstOrFail(), 'admin')->get("/merged-pdfs?ids=$id")->assertOk()->assertDownload();
     }
 
     public function test_reset_token_can_not_be_a_wildcard()

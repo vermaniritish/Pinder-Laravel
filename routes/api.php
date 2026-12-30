@@ -35,9 +35,10 @@ Route::middleware(['adminApiAuth'])->group(function () {
     include "API/suppliers.php";
     include "API/purchaseOrders.php";
     include "API/purchaseOrderItems.php";
-
-    Route::post('/orders/{id}/ship', [\App\Http\Controllers\Admin\OrdersController::class, 'ship']);
 });
+
+// Staff, also from the shop order system
+Route::post('/orders/{id}/ship', [\App\Http\Controllers\Admin\OrdersController::class, 'ship'])->middleware('staffAccess');
 
 Route::middleware(['apiAuth'])->group(function () {
     include "API/auth.php";

@@ -28,6 +28,7 @@ use App\Libraries\General;
 use App\Models\Admin\Addresses;
 use App\Models\Admin\AdminAuth;
 use App\Services\OrderAccess;
+use App\Services\StaffAccess;
 use App\Models\Admin\OrderProductRelation;
 use App\Models\Admin\Orders;
 use App\Models\Admin\OrderStatusHistory;
@@ -415,7 +416,7 @@ class OrdersController extends AppController
 			return $q->where('id', $id)->orWhere('prefix_id', $id);
 		});
 		// Staff and signed links can open any order, customers only their own
-		if(!AdminAuth::getLoginId() && !$request->hasValidSignature(false))
+		if(!StaffAccess::allowed($request) && !$request->hasValidSignature(false))
 		{
 			$user = OrderAccess::sessionUser($request);
 			if(!$user)
@@ -1784,6 +1785,20 @@ public function downloadProductExportExcel($id)
 			abort(404);
 		}
 		$orders = Orders::select(['id', 'prefix_id'])->whereIn('id', explode(",",$request->get('ids')))->get();
+
+		// Create the PDFs that do not exist yet
+		set_time_limit(300);
+		foreach($orders as $order)
+		{
+			$files = ['Order-' => 'download', 'Order-Checklist-' => 'downloadChecklist', 'Order-Return-' => 'downloadReturnpolicy'];
+			foreach($files as $name => $create)
+			{
+				if(!file_exists(OrderAccess::pdfPath($name . $order->prefix_id . '.pdf')))
+				{
+					$this->$create($request, $order->id);
+				}
+			}
+		}
 
 		$mergedPdf = $pdfMergeService->mergeOrderPdfs($orders);
 

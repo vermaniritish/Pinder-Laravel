@@ -52,8 +52,8 @@ Route::prefix('admin')->middleware(['adminAuth'])->group(function () {
 });
 
 Route::middleware(['guest'])->group(function () {
-	// Staff only
-	Route::middleware(['adminAuth'])->group(function () {
+	// Staff only, also from the shop order system
+	Route::middleware(['staffAccess'])->group(function () {
 		Route::get('/orders/dpd-shipment/{id}', [OrderShipmentController::class, 'shipOrder']);
 		Route::get('/shipment/label', [OrderShipmentController::class, 'downloadLabel']);
 		Route::get('/merged-pdfs', [OrdersController::class, 'downloadMerged'])->name('admin.orders.downloadMerged');
