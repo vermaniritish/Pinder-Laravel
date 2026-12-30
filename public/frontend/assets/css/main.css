@@ -128,7 +128,7 @@ input:focus::-moz-placeholder {
 }
 
 a {
-  color: #c69b58;
+  color: #e09219;
 }
 
 a:hover {
@@ -428,7 +428,7 @@ input[type=number]:focus,
 }
 
 .text-brand {
-  color: #c69b58 !important;
+  color: #e09219 !important;
 }
 
 .text-primary {
@@ -1037,11 +1037,11 @@ button.submit, button[type='submit'] {
 }
 
 button.submit:hover, button[type='submit']:hover {
-  background-color: #c69b58 !important;
+  background-color: #e09219 !important;
 }
 
 .btn-brand:hover {
-  background-color: #c69b58 !important;
+  background-color: #e09219 !important;
 }
 
 .btn-login {
@@ -1085,7 +1085,7 @@ button.submit:hover, button[type='submit']:hover {
 }
 
 .btn:hover, .button:hover {
-  background-color: #c69b58;
+  background-color: #e09219;
 }
 
 .btn.btn-sm, .button.btn-sm {
@@ -3824,7 +3824,7 @@ table .product-thumbnail img {
 }
 
 .product-cart-wrap .product-content-wrap .product-category a {
-  color: #c69b58;
+  color: #e09219;
   font-size: 14px;
 }
 
@@ -3852,7 +3852,7 @@ table .product-thumbnail img {
 .product-cart-wrap .product-content-wrap .product-price span {
   font-size: 18px;
   font-weight: bold;
-  color: #c69b58;
+  color: #e09219;
 }
 
 .product-cart-wrap .product-content-wrap .product-price span.new-price {
@@ -6839,7 +6839,7 @@ h6.post-title {
 }
 
 .header-style-3 .hotline p {
-  color: #c69b58 !important;
+  color: #e09219 !important;
 }
 
 .header-style-3 .select2-container {
@@ -7283,7 +7283,7 @@ span.fi-rs-apps {
 }
 
 .main-menu > nav > ul > li:hover > a {
-  color: #c69b58;
+  color: #e09219;
 }
 
 .main-menu > nav > ul > li:hover ul.sub-menu {
@@ -10794,7 +10794,7 @@ color: #FFF;
 
 /* Header bar in brand teal */
 #homepage-popup .modal-header {
-  background: linear-gradient(135deg, #c69b58, #956a27);
+  background: linear-gradient(135deg, #e09219, #956a27);
   padding: 16px 56px 16px 22px !important;
   position: relative;
 }
