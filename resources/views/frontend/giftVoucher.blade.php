@@ -137,7 +137,7 @@
                     <p class="text-success text-center" style="font-size: 100px;"><i class="far fa-check-circle"></i></p>
                     <h3 class="text-center my-4">Sent!</h3>
                     <p class="text-center mb-1">Gift Voucher is shared with Recipent.</p>
-                    <p class="text-center mb-1">For order realted queries, feel free to contact us at <a href="mailto:info@pindersschoolwear.com">info@pindersschoolwear.com</a> </p>
+                    <p class="text-center mb-1">For order realted queries, feel free to contact us at <a href="mailto:info@pindersschoolwear.co.uk">info@pindersschoolwear.co.uk</a> </p>
                 </div>
             </div>
 
