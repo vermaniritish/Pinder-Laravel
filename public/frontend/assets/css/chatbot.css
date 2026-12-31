@@ -11,8 +11,7 @@
             border-radius: 12px; overflow: hidden; box-shadow: 0 12px 40px rgba(18, 34, 70, .25); }
 .pc-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 10px 16px; background: var(--pc-navy); color: #fff; }
 .pc-head strong { display: flex; align-items: center; gap: 10px; color: #fff; font-size: 16px; }
-.pc-icon { flex: none; width: 28px; height: 29px; }
-.pc-icon-collar { fill: var(--pc-navy); }
+.pc-icon { flex: none; width: 40px; height: 40px; }
 .pc-head span { display: flex; align-items: center; }
 .pc-head button { min-width: 40px; height: 40px; padding: 0 8px; border: 0; background: transparent; color: #fff; font-size: 13px; }
 .pc-head .pc-close { font-size: 26px; line-height: 1; }
