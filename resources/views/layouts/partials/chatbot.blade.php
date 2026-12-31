@@ -1,6 +1,6 @@
 <div id="pinder-chat" data-base="{{ url('/chatbot') }}">
-    <button type="button" class="pc-toggle" aria-expanded="false" aria-controls="pc-panel" aria-label="Pinders Help, open chat">
-        @include('layouts.partials.chatbotIcon')<span>Pinders Help</span>
+    <button type="button" class="pc-toggle" aria-expanded="false" aria-controls="pc-panel" aria-label="Pinder's Buddy. Chat with me!">
+        <img src="{{ url('frontend/assets/imgs/pinders-buddy-launcher.svg') }}" alt="" width="210" height="118">
     </button>
     <section id="pc-panel" class="pc-panel" role="dialog" aria-label="Help chat" hidden>
         <header class="pc-head">

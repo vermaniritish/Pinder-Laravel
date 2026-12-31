@@ -4,9 +4,8 @@
 #pinder-chat :focus-visible { outline: 3px solid var(--pc-gold); outline-offset: 2px; }
 
 /* Sits above the "scroll to top" button */
-.pc-toggle { position: fixed; right: 24px; bottom: 84px; z-index: 1000; display: flex; align-items: center; gap: 8px;
-             height: 48px; padding: 0 18px; border: 2px solid #fff; border-radius: 10px; background: var(--pc-navy);
-             color: #fff; font-weight: 700; box-shadow: 0 4px 16px rgba(18, 34, 70, .3); }
+.pc-toggle { position: fixed; right: 24px; bottom: 84px; z-index: 1000; padding: 0; border: 0; border-radius: 10px; background: transparent; }
+.pc-toggle img { display: block; width: 210px; height: auto; filter: drop-shadow(0 4px 8px rgba(18, 34, 70, .3)); }
 .pc-panel { position: fixed; right: 24px; bottom: 24px; z-index: 1001; display: flex; flex-direction: column;
             width: 370px; height: min(580px, calc(100vh - 48px)); background: #fff; border: 1px solid var(--pc-line);
             border-radius: 12px; overflow: hidden; box-shadow: 0 12px 40px rgba(18, 34, 70, .25); }
@@ -46,5 +45,6 @@
 
 @media (max-width: 480px) {
     .pc-toggle { right: 16px; }
+    .pc-toggle img { width: 160px; }
     .pc-panel { right: 0; bottom: 0; width: 100%; height: 100%; border: 0; border-radius: 0; }
 }
