@@ -163,7 +163,7 @@ $cats = ProductCategories::select(['id', 'slug', 'title'])->where('status', 1)->
                     <div class="hotline d-none d-lg-block">
                         <p><i class="fi-rs-headset"></i><span>Hotline</span> {{Settings::get('hotline_number')}} </p>
                     </div>
-                    <p class="mobile-promotion">Happy <span class="text-brand">Mother's Day</span>. Big Sale Up to 40%</p>
+                    {{-- <p class="mobile-promotion">Happy <span class="text-brand">Mother's Day</span>. Big Sale Up to 40%</p> --}}
                     <div class="header-action-right d-block d-lg-none">
                         <div class="header-action-2">
                             <!--<div class="header-action-icon-2">
