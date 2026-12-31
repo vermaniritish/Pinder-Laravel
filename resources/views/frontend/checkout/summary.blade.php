@@ -160,7 +160,7 @@ $gstTax = Settings::get('gst'); ?>
                 </tr>
                 <tr>
                     <th style="font-weight: 700;">Total</th>
-                    <td colspan="2" class="product-subtotal">
+                    <td colspan="3" class="product-subtotal">
                         <span class="font-xl text-brand fw-900">£@{{formatMoney(calculate().total)}}</span>
                         <div v-if="shippingOptions && shippingOptions.value === 'DPD'" style="color: #999; font-size: 13px;">Delivery Including VAT {{ _currency($settings['shipping_cost_dpd']) }}</div>
                         <div v-if="freeDelivery(calculate().subtotal)" class="text-danger" style="font-size: 13px; font-weight: 700;">Offer applied: FREE delivery on orders over £50!</div>
