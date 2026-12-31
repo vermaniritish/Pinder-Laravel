@@ -172,7 +172,7 @@ $gstTax = Settings::get('gst'); ?>
                 </tr>
                 <tr v-if="walletAmount > 0">
                     <td>Pay Total</td>
-                    <td colspan="2" class="product-subtotal"><span class="font-xl text-brand fw-900">£@{{formatMoney(calculate().total - calculate().wallet_applied)}}</span></td>
+                    <td colspan="3" class="product-subtotal"><span class="font-xl text-brand fw-900">£@{{formatMoney(calculate().total - calculate().wallet_applied)}}</span></td>
                 </tr>
             </tbody>
         </table>
