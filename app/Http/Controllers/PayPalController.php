@@ -32,7 +32,7 @@ class PayPalController extends Controller
             {
                 $amount = $wallet->amount;
                 $amount = round($amount, 2);
-                $order = $this->payPalService->createOrder($request->get('voucher_id'), $amount);
+                $order = $this->payPalService->createOrder($request->get('voucher_id'), $amount, 'WALLET-' . $wallet->id);
                 if($order && is_array($order) && isset($order['status']) && !$order['status'])
                 {
                     return response()->json(['status'=> false, 'message' => $order['message']]);
@@ -59,7 +59,7 @@ class PayPalController extends Controller
             $payable = json_decode($booking->pay_details, true);
             $amount = $payable['pay'] >= 1 ? $payable['pay'] : 1;
             $amount = round($amount, 2);
-            $order = $this->payPalService->createOrder($request->get('voucher_id'), $amount);
+            $order = $this->payPalService->createOrder($request->get('voucher_id'), $amount, 'GIFT-' . $booking->id);
             if($order && is_array($order) && isset($order['status']) && !$order['status'])
             {
                 return response()->json(['status'=> false, 'message' => $order['message']]);
@@ -84,7 +84,7 @@ class PayPalController extends Controller
             {
                 return response()->json(['status'=> false, 'message' => 'This order can not be paid.']);
             }
-            $order = $this->payPalService->createOrder($request->get('id'), $amount);
+            $order = $this->payPalService->createOrder($request->get('id'), $amount, $booking->prefix_id);
             if($order && is_array($order) && isset($order['status']) && !$order['status'])
             {
                 return response()->json(['status'=> false, 'message' => $order['message']]);

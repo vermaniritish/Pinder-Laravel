@@ -25,7 +25,10 @@ class PayPal
         $this->client = new PayPalHttpClient($environment);
     }
 
-    public function createOrder($orderId, $amount)
+    /**
+    * $invoiceId is shown as the Invoice ID in PayPal and must be unique for every paid order
+    */
+    public function createOrder($orderId, $amount, $invoiceId)
     {
         try {
             $request = new OrdersCreateRequest();
@@ -35,6 +38,7 @@ class PayPal
                 "purchase_units" => [
                 [
                     "custom_id" => $orderId,
+                    "invoice_id" => $invoiceId,
                     "reference_id" =>  General::hash(),
                     "amount" =>  [
                     "currency_code" =>  "GBP",
