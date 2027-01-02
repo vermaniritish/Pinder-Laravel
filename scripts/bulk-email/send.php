@@ -1,12 +1,12 @@
 <?php
 /**
- * Send a bulk email through the Resend batch API: 100 emails, 2 minute pause, next 100.
+ * Send a bulk email through the Resend batch API: 100 emails, 30 second pause, next 100.
  *
  *   php scripts/bulk-email/send.php                       Preview only, sends nothing
  *   php scripts/bulk-email/send.php --test=you@mail.com   Send one test email
  *   php scripts/bulk-email/send.php --send                Send to everyone in the CSV
  *
- * Options: --csv=path  --template=path  --pause=seconds
+ * Options: --csv=path  --template=path  --pause=seconds (default 30)
  *
  * .env:    RESEND_API_KEY, BULK_EMAIL_FROM="Name <you@verified-domain>", BULK_EMAIL_REPLY_TO
  * Files:   storage/app/bulk-email/contacts.csv      columns: email, first name, last name
@@ -173,7 +173,7 @@ $folder = $root . '/storage/app/bulk-email';
 if (!is_dir($folder)) mkdir($folder, 0755, true);
 $csvPath = $options['csv'] ?? "$folder/contacts.csv";
 $templatePath = $options['template'] ?? __DIR__ . '/index.html';
-$pause = max(0, (int) ($options['pause'] ?? 120));
+$pause = max(0, (int) ($options['pause'] ?? 30));
 $apiKey = env_value('RESEND_API_KEY');
 $from = env_value('BULK_EMAIL_FROM');
 $replyTo = env_value('BULK_EMAIL_REPLY_TO');
@@ -238,7 +238,7 @@ if (!$sending) {
 $done = $failed = 0;
 foreach ($batches as $i => $batch) {
     $emails = array_map(function ($c) use ($template, $from, $replyTo) { return build_email($c, $template, $from, $replyTo); }, $batch);
-    $rejected = send_batch($emails, $apiKey, min(30, $pause));
+    $rejected = send_batch($emails, $apiKey, 30);
 
     $accepted = array_column(array_diff_key($batch, $rejected), 'email');
     if ($accepted && file_put_contents($sentPath, implode("\n", $accepted) . "\n", FILE_APPEND | LOCK_EX) === false) {

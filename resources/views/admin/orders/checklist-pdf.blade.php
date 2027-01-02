@@ -124,11 +124,29 @@ $currency = Settings::get('currency_symbol');
                 <td>
                     <table>
                         <tr>
-                            @if($row->image && $row->image)
-                            <td style="width:25%">
-                            <img src="{{ public_path($row->image) }}" style="height: 60px" />
-                            </td>
-                            @endif
+                           
+@php
+    $productImages = [];
+
+    if ($row->product && $row->product->image) {
+        $productImages = json_decode($row->product->image, true) ?: [];
+    }
+
+    $productImage = is_array($productImages)
+        ? ($productImages[0] ?? null)
+        : null;
+
+    $imagePath = $productImage
+        ? public_path(ltrim($productImage, '/\\'))
+        : null;
+@endphp
+
+@if($imagePath && file_exists($imagePath))
+    <td style="width:25%">
+        <img src="{{ $imagePath }}" style="height:60px; width:auto;">
+    </td>
+@endif
+
                             <td  style="width:75%">
                                 {{$row->product->school->name ?? ''}},
                                 {{$row->product_title}},
